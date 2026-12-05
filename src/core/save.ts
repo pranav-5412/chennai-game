@@ -6,7 +6,16 @@
  */
 
 const KEY = 'auto-anna-save';
-const VERSION = 1;
+/** The last save that loaded fine: used if the main one is corrupt (a write cut off mid-way). */
+const BACKUP_KEY = 'auto-anna-save.bak';
+export const VERSION = 1;
+
+/**
+ * Upgrades an older save one version at a time. When VERSION goes up, add a step here instead of
+ * letting old saves drop: before this, any bump silently wiped every player's progress.
+ * MIGRATIONS[n] turns a version-n save into version n + 1.
+ */
+const MIGRATIONS: Record<number, (d: Record<string, unknown>) => Record<string, unknown>> = {};
 
 export interface SaveData {
   v: number;
@@ -35,14 +44,37 @@ export interface SaveData {
   garage?: { upgrades: string[]; paint: number; vehicles: { stock: string; kind: string; colour?: number; x: number; z: number; heading: number; fuel?: number; condition?: number }[] };
 }
 
+/** Parse + migrate one stored save; null if it is unreadable or from a future version. Pure (checked). */
+export function parseSave(raw: string | null): SaveData | null {
+  if (!raw) return null;
+  let data: Record<string, unknown>;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== 'object' || typeof data.v !== 'number') return null;
+  while ((data.v as number) < VERSION) {
+    const step = MIGRATIONS[data.v as number];
+    if (!step) return null; // no path from this version: start fresh
+    data = { ...step(data), v: (data.v as number) + 1 };
+  }
+  return data.v === VERSION ? (data as unknown as SaveData) : null;
+}
+
 export function loadSave(): SaveData | null {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw) as SaveData;
-    return data.v === VERSION ? data : null; // older format: start fresh
+    const main = localStorage.getItem(KEY);
+    const data = parseSave(main);
+    if (data) {
+      if (main) localStorage.setItem(BACKUP_KEY, main); // known good: keep a copy
+      return data;
+    }
+    const backup = parseSave(localStorage.getItem(BACKUP_KEY));
+    if (backup && main) console.warn('[save] main save unreadable, loaded the backup');
+    return backup;
   } catch {
-    return null; // storage blocked (private mode) or corrupt: start fresh
+    return null; // storage blocked (private mode): start fresh
   }
 }
 
@@ -58,6 +90,7 @@ export function writeSave(data: Omit<SaveData, 'v' | 'savedAt'>) {
 export function clearSave() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(BACKUP_KEY);
   } catch {
     // nothing to clear
   }

@@ -16,6 +16,9 @@ export interface PlayOptions {
  */
 export class Animator {
   private readonly mixer: THREE.AnimationMixer;
+  private readonly clips = new Map<string, THREE.AnimationClip>();
+  /** Made on first use: clipAction builds an interpolant per track, and an NPC holds ~35 clips it
+   *  never plays (hero clips shared with every rig); 785 NPCs x all clips was ~150 MB of heap. */
   private readonly actions = new Map<string, THREE.AnimationAction>();
   private current: THREE.AnimationAction | null = null;
   private then = '';
@@ -26,7 +29,7 @@ export class Animator {
 
   constructor(root: THREE.Object3D, clips: THREE.AnimationClip[]) {
     this.mixer = new THREE.AnimationMixer(root);
-    for (const clip of clips) this.actions.set(clip.name, this.mixer.clipAction(clip));
+    for (const clip of clips) this.clips.set(clip.name, clip);
     this.mixer.addEventListener('finished', (e) => {
       if (e.action === this.current && this.then) this.play(this.then);
     });
@@ -39,12 +42,22 @@ export class Animator {
   }
 
   has(name: string) {
-    return this.actions.has(name);
+    return this.clips.has(name);
+  }
+
+  private action(name: string) {
+    let a = this.actions.get(name);
+    if (!a) {
+      const clip = this.clips.get(name);
+      if (!clip) return undefined;
+      this.actions.set(name, (a = this.mixer.clipAction(clip)));
+    }
+    return a;
   }
 
   /** Crossfade to a clip. No-op if it is already playing. */
   play(name: string, opts: PlayOptions = {}) {
-    const next = this.actions.get(name);
+    const next = this.action(name);
     if (!next) return;
     if (next === this.current) {
       if (!opts.restart) return;
@@ -80,8 +93,8 @@ export class Animator {
    * (matched to ground speed); the shared phase advances at their weighted average.
    */
   locomotion(a: string, b: string, w: number, rateA: number, rateB: number) {
-    const A = this.actions.get(a);
-    const B = this.actions.get(b);
+    const A = this.action(a);
+    const B = this.action(b);
     if (!A || !B) return;
     if (!this.loco) {
       const fade = DEFAULT_FADE;

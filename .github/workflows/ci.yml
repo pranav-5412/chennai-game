@@ -1,0 +1,17 @@
+# Every push and pull request: typecheck + production build, then the logic self-check.
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # check.ts runs as TypeScript directly (Node 22.18+)
+          cache: npm
+      - run: npm ci
+      - run: npm run build # tsc + vite build
+      - run: npm run check

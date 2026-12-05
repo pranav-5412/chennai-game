@@ -5,6 +5,7 @@ import { loadImportedVehicles } from './vehicles/imported';
 import { loadingManager } from './core/assets';
 import { enablePointerLock, input } from './core/input';
 import { startLoop } from './core/loop';
+import { watchContextLoss } from './core/contextLoss';
 import { QualityManager, SHADOW_MAP_SIZES } from './core/quality';
 import { createRenderer, setRenderScale } from './core/renderer';
 import { PostFx } from './core/post';
@@ -660,7 +661,9 @@ async function main() {
   const camDir = new THREE.Vector3();
   /** Keep the seated hero's hips on a seat (vehicle space) while the Driving clip plays. */
   const cam = new FollowCamera(camera, world, player.collider);
-  cam.yaw = 1.15; // from the east, looking back at the gopuram with the auto in view
+  // New game: from the east, looking back at the gopuram with the auto in view. A loaded game:
+  // behind the hero (that fixed east view put a wall in front of the camera at most save spots).
+  cam.yaw = saved ? saved.player.yaw + Math.PI : 1.15;
   cam.pitch = 0.08;
   enablePointerLock(renderer.domElement, (locked) => {
     hud.showPlayHint(!locked);
@@ -1125,6 +1128,8 @@ async function main() {
   let resetting = false;
   const saveNow = () => {
     if (resetting || downFor > 0) return; // never save the "arrested" moment
+    // A new game waiting on "Click to begin": a save now would skip the opening on reload.
+    if (introPending) return;
     const inVehicle = stolen ?? (ride.phase !== 'onFoot' ? auto : null);
     let p = player.position;
     let yaw = player.mesh.rotation.y;
@@ -1141,7 +1146,7 @@ async function main() {
         }
       }
       p.y = CAPSULE_LIFT + 0.3;
-      yaw = Math.atan2(side.x, side.z);
+      yaw = Math.atan2(-side.x, -side.z); // facing the vehicle: the camera behind him shows it
     }
     const a = auto.group.position;
     writeSave({
@@ -1167,6 +1172,7 @@ async function main() {
   };
   window.setInterval(saveNow, AUTOSAVE_MS);
   window.addEventListener('pagehide', saveNow);
+  watchContextLoss(renderer.domElement, saveNow);
   const newGame = () => {
     resetting = true;
     clearSave();
@@ -1191,6 +1197,9 @@ async function main() {
       },
     }));
   };
+  // Any click starts it, not only one that locks the pointer: where pointer lock is refused
+  // (embedded frames, some browsers) the black screen used to wait forever.
+  window.addEventListener('pointerdown', () => startIntro());
   if (import.meta.env.DEV) Object.assign((window as unknown as { game: object }).game, { director, startIntro });
   console.log(`[world] ${town.count} buildings, ${props.lampCount} lamps, ${props.treeCount} trees, ${crowd.npcs.length} NPCs`);
 

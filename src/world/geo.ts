@@ -14,6 +14,7 @@ export class GeoBuilder {
   private readonly nor: number[] = [];
   private readonly uv: number[] = [];
   private readonly col: number[] = [];
+  private built = false;
 
   /**
    * Quad a-b-c-d (corners in order around the edge). uvs: one [u, v] per corner.
@@ -93,6 +94,11 @@ export class GeoBuilder {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.computeBoundingSphere();
+    // Free the number[] lists (8 bytes a value, twice the Float32 copy): builders live on in the
+    // closures their create*() returns, so without this every vertex is kept twice (~300 MB).
+    if (this.built) console.warn('[geo] GeoBuilder.build() called twice: the second geometry is empty');
+    this.built = true;
+    this.pos.length = this.nor.length = this.uv.length = this.col.length = 0;
     return g;
   }
 }

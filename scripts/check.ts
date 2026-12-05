@@ -406,3 +406,16 @@ console.log('check: fleet passed');
   assert(Math.abs(trafficDensity(0) - trafficDensity(24)) < 1e-9 && trafficDensity(-1) === trafficDensity(23), 'wraps round midnight');
 }
 console.log('check: traffic density passed');
+
+// --- Save parsing: current saves load, junk and unknown versions don't, nothing throws ---
+{
+  const { parseSave, VERSION } = await import('../src/core/save.ts');
+  const ok = JSON.stringify({ v: VERSION, savedAt: 1, gameMs: 2, energy: 50 });
+  assert(parseSave(ok)?.gameMs === 2, 'a current save loads');
+  assert(parseSave(null) === null && parseSave('') === null, 'no save: null');
+  assert(parseSave('{"v":1,"gameMs":') === null, 'a save cut off mid-write: null, no throw');
+  assert(parseSave('"text"') === null && parseSave('{"gameMs":1}') === null, 'not a save object: null');
+  assert(parseSave(JSON.stringify({ v: VERSION + 1 })) === null, 'a save from a newer build: null');
+  assert(parseSave(JSON.stringify({ v: 0 })) === null, 'an old version with no migration step: null');
+}
+console.log('check: save passed');

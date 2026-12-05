@@ -56,7 +56,11 @@ export class Weather {
     this.drops.visible = false;
     scene.add(this.drops);
     this.fetch();
-    setInterval(() => this.fetch(), REFRESH_MS);
+    // No polling from a background tab; catch up when the player comes back.
+    setInterval(() => { if (!document.hidden) this.fetch(); }, REFRESH_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && performance.now() - this.fetchedAt > REFRESH_MS) this.fetch();
+    });
   }
 
   /** Short label for the phone status bar. */
@@ -70,7 +74,9 @@ export class Weather {
     console.log(`[weather] override: ${this.override ?? 'live'}`);
   }
 
+  private fetchedAt = -Infinity;
   private async fetch() {
+    this.fetchedAt = performance.now();
     try {
       const res = await fetch(URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`); // (a rate-limit body has no .current)
