@@ -15,7 +15,7 @@ export const UPGRADES: { id: UpgradeId; name: string; price: number; note: strin
 
 /** Paint jobs for the auto (body colour); yellow is how Chithappa kept it. */
 export const PAINTS: { name: string; colour: number }[] = [
-  { name: 'Classic yellow', colour: 0xf5c400 },
+  { name: 'Classic yellow', colour: 0xf5c400 }, // the imported auto's own green and yellow (auto.ts applyPaint)
   { name: 'Leaf green', colour: 0x2e9e4f },
   { name: 'Sky blue', colour: 0x3a8fd6 },
   { name: 'Mango orange', colour: 0xf08a1c },
