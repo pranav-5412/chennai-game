@@ -1,4 +1,5 @@
-# Every push and pull request: typecheck + production build, then the logic self-check.
+# Every push and pull request: typecheck + production build, the logic self-check,
+# then a smoke test that loads the build in Chromium and plays a few seconds.
 name: CI
 on:
   push:
@@ -15,3 +16,12 @@ jobs:
       - run: npm ci
       - run: npm run build # tsc + vite build
       - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke # software WebGL (SwiftShader): slow load, any error fails it
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshot
+          path: smoke.png
+          if-no-files-found: ignore
