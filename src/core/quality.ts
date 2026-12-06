@@ -4,6 +4,7 @@
  *
  * Step-down order: ambient occlusion -> render resolution -> shadows -> post-processing -> effects.
  * Step-up is the reverse. AO goes first: it is the costliest GPU effect and the least missed.
+ * Ultra sits above high and is only set by hand: stepping down from it sheds its extras first, then lands on high.
  */
 
 export type ShadowLevel = 0 | 1 | 2 | 3; // off, 1024, 2048, 4096 (ultra: also a wider shadow box)
