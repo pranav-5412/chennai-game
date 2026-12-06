@@ -69,6 +69,7 @@ if (errors.length) {
 console.log(failed ? '[smoke] failed' : '[smoke] passed');
 process.exit(failed ? 1 : 0);
 
+/** Polls the preview server for up to 30 s: vite preview takes a moment to bind its port. */
 async function waitForServer(target) {
   for (let i = 0; i < 60; i++) {
     try {
