@@ -12,6 +12,7 @@
     "check": "node scripts/check.ts",
     "worklog": "node scripts/worklog-pdf.mjs",
     "textures": "node scripts/build-textures.mjs",
+    "vehicles": "node scripts/build-vehicles.mjs",
     "models": "node scripts/build-models.mjs"
   },
   "dependencies": {
