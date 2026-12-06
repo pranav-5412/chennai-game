@@ -339,7 +339,7 @@ Budgets (typical views, measured with F3 at quality **high**, numbers include th
 - **Baked lighting** later (lightmaps / vertex AO for the town). Keep the one real-time directional light; the shadow box follows the player (±25 m). No extra shadow-casting lights; small props don't cast shadows.
 - Pixel ratio capped at 1.5 (ultra: 2, chosen by hand only). Adaptive quality steps down **AO → render resolution → shadows → post (bloom) → effects**; any new expensive effect (post-processing, particles, reflections) must hang off the `effects` flag or a new quality step.
 - Allocate nothing per frame in hot paths: reuse `Vector3`s etc. as class fields.
-- Rapier compat chunk is ~4.3 MB raw / ~1.7 MB gzip. If load time matters, move to `@dimforge/rapier3d` + a wasm plugin.
+- Rapier: 3.1 MB wasm (1.19 MB gzip, streamed + compiled in parallel) + 0.29 MB JS; the compat build was 4.3 MB of base64 JS (1.67 MB gzip). Pure files `scripts/check.ts` imports must not import Rapier (Node cannot load the bundler build).
 
 ## Coding conventions
 - Small files, one concept each. Comment the *why*, not the *what*.
