@@ -1,4 +1,5 @@
-// Pure logic (no three / DOM / Rapier): the traffic-signal cycle. scripts/check.ts imports this under Node.
+// Pure logic (no three / DOM / Rapier): the traffic-signal cycle. scripts/check.ts imports this under Node,
+// which cannot load the Rapier bundler build, so it lives apart from the posts and lamps in trafficLights.ts.
 
 export type Axis = 'ns' | 'ew'; // ns = traffic moving along z (north-south roads), ew = along x
 export type Light = 'green' | 'amber' | 'red';
