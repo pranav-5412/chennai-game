@@ -31,6 +31,30 @@
 <!-- ENTRIES: newest at the top -->
 
 <section>
+  <h2>5. Photo-scanned surface textures</h2>
+  <p class="meta">2026-12-06 · 18 commits, 584a565 to 24bfd90 · not pushed yet</p>
+  <ul>
+    <li>Roads, sidewalks, painted walls, open ground and the beach now use real photo scans in place of drawn textures.</li>
+    <li>5 free CC0 sets from Poly Haven: grey tarmac, interlocking concrete pavers, cement plaster, beach sand, dry ground.</li>
+    <li>Each set has colour, bump (normal) and roughness maps, so surfaces catch the sun and look rough or shiny correctly.</li>
+    <li>Size follows the quality setting: Low keeps the old drawn textures, Medium 512 px, High 1024 px, Ultra 2048 px.</li>
+    <li>Walls get plaster grain and relief through a shader, so no models changed and draw calls stay the same.</li>
+    <li>Beach sand keeps its dry and wet colours. Rain still darkens the road.</li>
+    <li><code>npm run textures</code> downloads and re-packs the sets. Download size grows by 21 MB.</li>
+    <li>Every commit was built and checked on its own.</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="../shots/tex-low-pavement.jpg"><figcaption>Before (drawn)</figcaption></figure>
+    <figure><img src="../shots/tex-high-pavement.jpg"><figcaption>After (scanned pavers, plaster)</figcaption></figure>
+  </div>
+  <div class="shots">
+    <figure><img src="../shots/tex-low-beach.jpg"><figcaption>Before</figcaption></figure>
+    <figure><img src="../shots/tex-high-beach.jpg"><figcaption>After (scanned sand)</figcaption></figure>
+  </div>
+  <p>Realistic vehicles are next. The best free models are on Sketchfab, and downloading them needs your Sketchfab login.</p>
+</section>
+
+<section>
   <h2>4. This work log</h2>
   <p class="meta">2026-12-06 · pushed</p>
   <ul>
