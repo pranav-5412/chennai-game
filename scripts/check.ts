@@ -8,7 +8,7 @@ import { SEARCH_RADIUS, SIGHT_DIST, Wanted } from '../src/combat/wanted.ts';
 import { DRAIN, ENERGY_MAX, ENERGY_START, Energy } from '../src/player/energy.ts';
 import { BASKET_MAX, MENUS, SHELVES } from '../src/world/food.ts';
 import { SHOP_SIGNS } from '../src/world/textures.ts';
-import { SignalCycle } from '../src/world/trafficLights.ts';
+import { SignalCycle } from '../src/world/signalCycle.ts';
 import { BOUNDS, inWater } from '../src/world/layout.ts';
 import { CRASH_DV, PETROL_PRICE, REPAIR_PRICE, TANK, Upkeep } from '../src/vehicles/upkeep.ts';
 
