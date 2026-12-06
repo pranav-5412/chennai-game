@@ -57,6 +57,7 @@ Deploy `dist/` to any static host. On Cloudflare Pages: build command `npm run b
 ## Other scripts
 - `npm run typecheck` runs TypeScript only.
 - `npm run check` runs a small self-check of the sun-position and quality logic.
+- `npm run smoke` loads the production build (`npm run build` first) in Chromium, skips the opening, plays 8 s and fails on any error. Set `CHROME_PATH` to use an installed Chrome.
 - `npm run textures` downloads and packs the photo-scanned ground and wall textures.
 - `npm run vehicles` packs downloaded Sketchfab vehicles from `assets-source/vehicles/`.
   Wheels baked into a body mesh are cut out first with `scripts/blender/split_wheels.py` (usage in its header).
