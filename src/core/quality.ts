@@ -45,6 +45,11 @@ const HITCH_MS = 250; // ignore background-tab gaps and shader-compile hitches
 const round = (x: number) => Math.round(x * 100) / 100;
 
 export function stepDown(s: QualitySettings): QualitySettings | null {
+  // Ultra extras go first, cheapest-to-miss first, until the settings are plain high.
+  if (s.post === 3) return { ...s, post: 2 };
+  if (s.far) return { ...s, far: false };
+  if (s.resScale > RES_MAX) return { ...s, resScale: RES_MAX };
+  if (s.shadows === 3) return { ...s, shadows: 2 };
   if (s.post === 2) return { ...s, post: 1 };
   if (s.resScale > RES_MIN) return { ...s, resScale: round(Math.max(RES_MIN, s.resScale - RES_STEP)) };
   if (s.shadows > 0) return { ...s, shadows: (s.shadows - 1) as ShadowLevel };
@@ -64,7 +69,7 @@ export function stepUp(s: QualitySettings): QualitySettings | null {
 
 export function describe(s: QualitySettings) {
   const shadows = s.shadows ? `${SHADOW_MAP_SIZES[s.shadows]}` : 'off';
-  return `res ${Math.round(s.resScale * 100)}% | shadows ${shadows} | effects ${s.effects ? 'on' : 'off'} | post ${['off', 'bloom', 'bloom+AO'][s.post]}`;
+  return `res ${Math.round(s.resScale * 100)}% | shadows ${shadows} | effects ${s.effects ? 'on' : 'off'} | post ${['off', 'bloom', 'bloom+AO', 'bloom+AO full'][s.post]}${s.far ? ' | far view' : ''}`;
 }
 
 export class QualityManager {
