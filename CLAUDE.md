@@ -225,6 +225,7 @@ src/
     auto.ts            procedural Chennai auto model + Rapier DynamicRayCastVehicleController
                        (1 steered front wheel, 2 driven rear), SEAT / ENTRY_OFFSET / BENCH anchors;
                        buildAutoModel() shared with traffic
+    imported.ts        Sketchfab vehicles (public/models/vehicles) fitted to game sizes at load; falls back to models.ts
     models.ts          detailed car / MTC bus / police jeep / scooter / bike / Ambassador taxi / van / mini truck / lorry (merged per material)
     plates.ts          TN number plates (random registrations, private/commercial/government)
     upkeep.ts          uncle's auto: petrol + condition (pure, checked)
