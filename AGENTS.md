@@ -43,7 +43,7 @@ Next: more mission types (deliveries, VIP fares), traffic lights at the Mada Str
 ## Tech stack
 - Vite 8 + TypeScript 7 (strict, `erasableSyntaxOnly`), npm
 - three.js (WebGLRenderer), addons imported from `three/addons/...`
-- Rapier physics: `@dimforge/rapier3d-compat` (wasm inlined as base64; call `await RAPIER.init()` first)
+- Rapier physics: `@dimforge/rapier3d` (its `.wasm` is a separate asset loaded through `vite-plugin-wasm` while the modules load; no `init()` call)
 - No UI framework: HUD is plain DOM over the canvas (elements in `index.html`)
 
 ## Folder structure
