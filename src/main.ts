@@ -4,7 +4,7 @@ import { loadCharacters } from './characters/catalog';
 import { loadImportedVehicles } from './vehicles/imported';
 import { loadingManager } from './core/assets';
 import { enablePointerLock, input } from './core/input';
-import { startLoop } from './core/loop';
+import { loopStats, startLoop } from './core/loop';
 import { watchContextLoss } from './core/contextLoss';
 import { QualityManager, SHADOW_MAP_SIZES, textureSizeFor } from './core/quality';
 import { scanned } from './world/scanned';
@@ -1210,6 +1210,8 @@ async function main() {
   await renderer.compileAsync(scene, camera); // compile shaders behind the loading screen, not mid-game
   loadingScreen.done();
 
+  // Smoke-test hook in every build (scripts/smoke.mjs): frames run and frames that threw.
+  Object.assign(window, { __autoAnna: loopStats });
   let accumulator = 0;
   startLoop((dt, frameMs) => {
     const t0 = performance.now();
