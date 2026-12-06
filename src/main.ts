@@ -9,6 +9,7 @@ import { guardBrowserChrome } from './systems/browserChrome';
 import { TownEvents } from './systems/townEvents';
 import { devProfiler, setupQuality } from './systems/qualitySetup';
 import { Headlight } from './systems/headlight';
+import { Cascades } from './world/cascades';
 import { DEALER, FLEET_LINES, GARAGE_LINES, HOME_LINES, LANDLORD, RENT_LINES, SESHADRI, STORY_LINES, STORY_RIDE_LINES } from './systems/phoneLines';
 import { watchContextLoss } from './core/contextLoss';
 import { createRenderer } from './core/renderer';
@@ -189,6 +190,7 @@ async function main() {
   const economy = new Economy();
   const temple = createTemple(scene, world);
   const dayNight = new DayNight(scene);
+  const cascades = new Cascades(scene, camera); // before any shader compiles: it installs the shadow chunks
   tagNew('sky');
   const crowd = new Crowd(scene, world, characters.npcs);
   tagNew('npcs');
@@ -887,7 +889,7 @@ async function main() {
     }
   };
 
-  const { quality, post, debug } = setupQuality(renderer, scene, camera, dayNight);
+  const { quality, post, debug } = setupQuality(renderer, scene, camera, dayNight, cascades);
   const profiler = devProfiler(renderer, scene, camera, dayNight, player.model, () => traffic.vehicles.map((v) => v.group));
 
   // Dev-only console handle: inspect state with `game.player.position` etc.
@@ -1532,6 +1534,7 @@ async function main() {
     setWallWet(weather.rain);
     ground.update(dt);
     dayNight.update(dt, import.meta.env.DEV && input.isDown('KeyT'), player.position); // T = fast-forward, dev only (players could farm daily income)
+    cascades.update(dayNight.sun); // shadow cascades follow the sun (when on)
     scene.environment = envBaker.update(dt, dayNight.skyState); // the dome itself darkens at night
     renderer.toneMappingExposure = EXPOSURE_DAY + (EXPOSURE_NIGHT - EXPOSURE_DAY) * dayNight.night; // eyes adjust at night
     // New IST day: settle the moneylender's daily amount.

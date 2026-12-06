@@ -4,6 +4,7 @@ import { QualityManager, SHADOW_MAP_SIZES, textureSizeFor } from '../core/qualit
 import { setRenderScale, setViewDistance } from '../core/renderer';
 import { DebugPanel } from '../ui/debug';
 import { Profiler } from '../ui/profiler';
+import type { Cascades } from '../world/cascades';
 import type { DayNight } from '../world/sky';
 import { scanned } from '../world/scanned';
 
@@ -12,7 +13,12 @@ import { scanned } from '../world/scanned';
  * Each quality change sets render scale, post level, shadow map size, effects, view distance and the
  * scanned texture size together. Returns the pieces main.ts wires into the frame loop.
  */
-export function setupQuality(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, dayNight: DayNight) {
+/** Shadow level from which the sun's single box becomes cascades: ultra only (+160 draw calls on high,
+ *  over the laptop budget). Each cascade gets CASCADE_MAP, less memory than one 4096 map. */
+const CASCADE_LEVEL = 3;
+const CASCADE_MAP = 2048;
+
+export function setupQuality(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, dayNight: DayNight, cascades: Cascades) {
   const quality = new QualityManager();
   const post = new PostFx(renderer, scene, camera);
   renderer.info.autoReset = false; // post-processing renders in several calls: count the whole frame
@@ -22,7 +28,9 @@ export function setupQuality(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     setRenderScale(renderer, s.resScale);
     post.setLevel(s.post);
     post.resize();
-    dayNight.setShadowMapSize(SHADOW_MAP_SIZES[s.shadows]);
+    const size = SHADOW_MAP_SIZES[s.shadows];
+    dayNight.setShadowMapSize(size);
+    cascades.setSize(s.shadows >= CASCADE_LEVEL ? CASCADE_MAP : 0, dayNight.sun.shadow.radius);
     dayNight.setEffects(s.effects);
     dayNight.setFarView(s.far); // ultra: fog ends further out...
     setViewDistance(camera, s.far); // ...and the far plane follows it
