@@ -60,6 +60,7 @@ Deploy `dist/` to any static host. On Cloudflare Pages: build command `npm run b
 - `npm run smoke` loads the production build (`npm run build` first) in Chromium, skips the opening, plays 8 s and fails on any error. Set `CHROME_PATH` to use an installed Chrome.
 - `npm run textures` downloads and packs the photo-scanned ground and wall textures.
 - `npm run vehicles` packs downloaded Sketchfab vehicles from `assets-source/vehicles/`.
+- `npm run ktx2` re-encodes the model textures as KTX2 (run it after `models` or `vehicles`).
   Wheels baked into a body mesh are cut out first with `scripts/blender/split_wheels.py` (usage in its header).
   Models with dozens of materials are baked to one atlas with `scripts/blender/bake_atlas.py` first.
 - `npm run models` rebuilds the character models in `public/models/` from raw files in `assets-source/` (needs Blender). See CLAUDE.md, "Asset pipeline".
