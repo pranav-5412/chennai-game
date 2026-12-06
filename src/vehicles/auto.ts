@@ -4,6 +4,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuilder } from '../world/geo';
 import { plateTexture } from './plates';
+import { importedModel, paintableYellow } from './imported';
+import { PAINTS } from './garage';
 
 // ---- Driving feel ---------------------------------------------------------------------------
 const MAX_SPEED = 17.6; // m/s (settles just under 60 km/h, like a real auto)
@@ -57,6 +59,9 @@ export const BENCH = new THREE.Vector3(0, 1.1, -0.84);
 /** Where things sit on each model: passenger hips, wedding garland (under the roof's front edge), back sticker. */
 interface Fittings { bench: THREE.Vector3; garland: { halfWidth: number; top: number; z: number }; sticker: { y: number; z: number; scale: number } }
 const PROCEDURAL_FIT: Fittings = { bench: BENCH, garland: { halfWidth: 0.62, top: 1.62, z: 1.3 }, sticker: { y: 0.74, z: -1.287, scale: 1 } };
+/** The imported auto, measured by raycasts: bench cushion 0.64 m high (z -0.4..-0.7, backrest at -0.85),
+ *  windscreen z 0.70-0.86 under a roof edge at y 1.6, back face z -1.24 below the rear window (y 1.0). */
+const IMPORTED_FIT: Fittings = { bench: new THREE.Vector3(0, 0.65, -0.58), garland: { halfWidth: 0.5, top: 1.55, z: 0.9 }, sticker: { y: 0.88, z: -1.25, scale: 0.7 } };
 
 /**
  * Chennai auto rickshaw: detailed procedural model + Rapier raycast-vehicle physics
@@ -71,7 +76,7 @@ export class AutoRickshaw {
   private readonly wheelMeshes: THREE.Object3D[] = [];
   private readonly headlight: THREE.MeshStandardMaterial;
   private readonly applyPaint: (colour: number) => void;
-  /** Each drawn wheel's resting position (model space), so a model can have its wheels where its body has them. */
+  /** Each drawn wheel's resting position (model space): the imported model's wheels sit where its body has them. */
   private readonly wheelRest: THREE.Vector3[] = [];
   private sticker: THREE.Mesh | null = null;
   /** Seat, garland and sticker spots for the model in use. */
@@ -126,13 +131,28 @@ export class AutoRickshaw {
   private readonly fwd = new THREE.Vector3();
 
   constructor(scene: THREE.Scene, world: RAPIER.World, position: THREE.Vector3, heading = 0) {
-    const { headlight, tail, wheels, paint } = buildAutoModel(this.group, PLATE);
-    this.applyPaint = (c) => paint.color.setHex(c);
-    this.fit = PROCEDURAL_FIT;
-    this.wheelMeshes.push(...wheels);
-    this.wheelRest.push(...WHEELS.map((w) => new THREE.Vector3(w.x, WHEEL_RADIUS, w.z)));
-    this.headlight = headlight;
-    this.tail = tail;
+    // The imported Chennai auto when it loaded (wheels split out, yellow panels repaintable), else the procedural one.
+    const imp = importedModel('auto', this.group, null, 'commercial', PLATE);
+    const tint = imp && paintableYellow(this.group);
+    if (imp && tint) {
+      // Match WHEELS: front (on the centre line) first, then the rear pair +x before -x.
+      const [front, ...rear] = [...imp.wheels].sort((a, b) => Math.abs(a.position.x) - Math.abs(b.position.x));
+      this.wheelMeshes.push(front, ...rear.sort((a, b) => b.position.x - a.position.x));
+      this.wheelRest.push(...this.wheelMeshes.map((m) => m.position.clone()));
+      [this.headlight, this.tail] = imp.lights;
+      // Classic yellow = the model's own colours; any other paint recolours its yellow panels.
+      this.applyPaint = (c) => tint(c === PAINTS[0].colour ? null : c);
+      this.fit = IMPORTED_FIT;
+    } else {
+      this.group.clear(); // an imported model with no textured body: drop it, build ours
+      const { headlight, tail, wheels, paint } = buildAutoModel(this.group, PLATE);
+      this.wheelMeshes.push(...wheels);
+      this.wheelRest.push(...WHEELS.map((w) => new THREE.Vector3(w.x, WHEEL_RADIUS, w.z)));
+      this.headlight = headlight;
+      this.tail = tail;
+      this.applyPaint = (c) => paint.color.setHex(c);
+      this.fit = PROCEDURAL_FIT;
+    }
     this.group.position.copy(position);
     this.group.rotation.y = heading;
     scene.add(this.group);
