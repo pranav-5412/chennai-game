@@ -141,6 +141,10 @@ const carPose = (hips: THREE.Vector3, wheel: THREE.Vector3): RiderPose => ({
   feet: pairAt(hips.x, 0.13, Math.max(hips.y - 0.42, 0.3), hips.z + 0.7),
   lean: 0,
 });
+/** Share of traffic buses that are the imported coach (the rest are MTC buses from heavy.ts). */
+const IMPORTED_BUS_SHARE = 0.4;
+/** The imported coach's driver: its steering wheel sits lower and further forward than the MTC bus's. */
+const IMPORTED_BUS_POSE = carPose(new THREE.Vector3(-0.5, 0.96, 3.9), new THREE.Vector3(-0.5, 1.38, 4.45));
 /** Rear seat (passenger hips, model space) of the cars you can own and run rides in. */
 export const PASSENGER_SEAT: Partial<Record<Kind, THREE.Vector3>> = {
   car: rearOf(SEDAN),
@@ -482,10 +486,12 @@ export class Traffic {
     let wheelR = 0.21;
     let lights: THREE.MeshStandardMaterial[] = [];
     const imported = kind === 'auto' && colour === undefined ? importedModel('auto', group, null, 'commercial') : null; // fleet autos are painted: procedural
-    if (imported) {
-      wheelMeshes = imported.wheels;
-      wheelR = imported.wheelR; // its wheels spin at their own size
-      lights = imported.lights;
+    const importedBus = kind === 'bus' && Math.random() < IMPORTED_BUS_SHARE ? importedModel('bus', group, null, 'commercial') : null;
+    if (imported || importedBus) {
+      const m = (imported ?? importedBus)!;
+      wheelMeshes = m.wheels;
+      wheelR = m.wheelR; // its wheels spin at their own size
+      lights = m.lights;
     } else if (kind === 'auto' || kind === 'shareauto') {
       // A share auto is the big Ape-style one: the same auto, scaled up.
       const holder = kind === 'shareauto' ? new THREE.Group() : group;
@@ -511,7 +517,7 @@ export class Traffic {
       lights = m.lights;
     }
     this.scene.add(group);
-    const driver = withDriver ? seatDriver(this.driverModels[Math.floor(Math.random() * this.driverModels.length)], group, RIDER_POSE[kind]) : null;
+    const driver = withDriver ? seatDriver(this.driverModels[Math.floor(Math.random() * this.driverModels.length)], group, importedBus ? IMPORTED_BUS_POSE : RIDER_POSE[kind]) : null;
     const sp = SPEC[kind];
     // Dynamic body with real mass, kept upright: it can be shoved; it drives by velocity control.
     const s0 = start * path.length;
