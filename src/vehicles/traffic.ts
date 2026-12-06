@@ -789,7 +789,8 @@ export class Traffic {
    * already-shoved vehicle goes limp too. Records poses for interpolation.
    */
   private readonly limp = new Set<RAPIER.Collider>(); // reused every physics step
-  /** Collider -> its vehicle, rebuilt each step (reused map): contact callbacks get colliders. */
+  /** Collider -> its vehicle, rebuilt each step (reused map): contact callbacks get colliders.
+   *  Rapier hands back the same Collider wrapper object per handle, so it works as a map key. */
   private readonly byCollider = new Map<RAPIER.Collider, Vehicle>();
   // State for onContact during one afterStep (a bound method, so no closure per call).
   private contactSource: RAPIER.Collider | null = null;
