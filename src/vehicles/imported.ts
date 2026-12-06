@@ -10,6 +10,7 @@ import type { VehicleModel } from './models';
  * (so physics, seats and drivers still line up), wheels split out so they spin, untextured parts
  * baked into ONE vertex-coloured material (draw calls stay low), paint recoloured per vehicle,
  * TN plates and night lights added. Until (or unless) they load, models.ts builds its own.
+ * Traffic only for the auto and the coach (bus): yours and the MTC buses stay procedural.
  */
 type Name = 'hatch' | 'sedan' | 'mpv' | 'lorry' | 'auto' | 'scooter' | 'bus';
 interface Source {
