@@ -286,6 +286,7 @@ src/
     phone.ts           phone UI (P): Orders, Map, Wallet, Messages, Weather apps; toasts
 scripts/
   check.ts             runnable self-check for solar.ts + quality.ts (`npm run check`)
+  smoke.mjs            Playwright smoke test of the production build (`npm run smoke`; CI runs it)
   build-models.mjs     character asset pipeline (`npm run models`)
   blender/mixamo_to_glb.py   headless Blender FBX → GLB step
 public/models/         optimised GLBs (committed). CREDITS.md lists every asset + license.
