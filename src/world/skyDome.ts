@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { HdriSky } from './hdriSky';
 
 /**
  * Night sky (the Preetham sky goes black after dusk): zenith -> city-glow horizon that matches the
@@ -93,6 +94,8 @@ export class NightSky {
 const REBAKE_EVERY = 15; // s (real)
 const CHANGE = 0.05; // largest colour channel change that triggers a rebake
 const BAKE_SIZE = 32; // cube face px: a smooth gradient needs no more
+/** With the photographed sky: also re-bake once the sun has moved this far (cos of ~3 degrees), so the bright side follows it. */
+const SUN_MOVE = Math.cos(THREE.MathUtils.degToRad(3));
 
 const DAY_ZENITH = new THREE.Color(0.32, 0.5, 0.95);
 const DAY_HORIZON = new THREE.Color(1.5, 1.5, 1.45);
@@ -122,11 +125,22 @@ export class EnvBaker {
   private readonly gnd = new THREE.Color();
   private readonly c = new THREE.Color();
   private readonly v = new THREE.Vector3();
+  /** Photographed sky (hdriSky.ts), baked by day instead of the vertex dome; same material, own sphere. */
+  private hdri: HdriSky | null = null;
+  private readonly skyScene = new THREE.Scene();
+  private readonly lastSun = new THREE.Vector3();
+  private lastHdri = false;
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.renderer = renderer;
     this.geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.geo.attributes.position.count * 3), 3));
     this.dome = new THREE.Scene().add(new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  }
+
+  /** Reflections show the photographed sky while it is drawn (by day); the vertex dome covers night and fallback. */
+  setSky(hdri: HdriSky) {
+    this.hdri = hdri;
+    this.skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), hdri.material));
   }
 
   /** Call every frame; returns the environment texture (re-baked when the sky has changed). */
@@ -145,7 +159,24 @@ export class EnvBaker {
     this.hor.lerp(this.c, grey * 0.8);
     const glow = Math.max(s.day, s.dusk) * (1 - grey);
     const changed = Math.max(Math.abs(this.zen.r - this.last.zen.r), Math.abs(this.zen.b - this.last.zen.b), Math.abs(this.hor.r - this.last.hor.r), Math.abs(this.hor.g - this.last.hor.g), Math.abs(glow - this.last.glow));
-    if (this.baked && changed < CHANGE) return this.cube.texture;
+    const useHdri = !!this.hdri && this.hdri.mesh.visible;
+    const sunMoved = useHdri && this.lastSun.dot(s.sunDir) < SUN_MOVE;
+    if (this.baked && changed < CHANGE && !sunMoved && useHdri === this.lastHdri) return this.cube.texture;
+    this.lastSun.copy(s.sunDir);
+    this.lastHdri = useHdri;
+    if (useHdri) {
+      const u = this.hdri!.material.uniforms;
+      u.bake.value = 1; // no sun disc, ground below the horizon
+      (u.ground.value as THREE.Color).copy(this.gnd);
+      this.cam.update(this.renderer, this.skyScene);
+      u.bake.value = 0;
+      this.cube.texture.needsPMREMUpdate = true;
+      this.baked = true;
+      this.last.zen.copy(this.zen);
+      this.last.hor.copy(this.hor);
+      this.last.glow = glow;
+      return this.cube.texture;
+    }
     this.last.zen.copy(this.zen);
     this.last.hor.copy(this.hor);
     this.last.glow = glow;
