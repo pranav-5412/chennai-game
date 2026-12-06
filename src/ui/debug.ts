@@ -2,6 +2,9 @@ import type * as THREE from 'three';
 import type { QualityManager, QualityMode } from '../core/quality';
 
 const REFRESH_MS = 250;
+/** The quality picked in F3 is kept per browser, so ultra (manual only) survives a reload. */
+const MODE_KEY = 'auto-anna-quality';
+const MODES: QualityMode[] = ['auto', 'low', 'medium', 'high', 'ultra'];
 
 /** F3 overlay: FPS, frame time, draw calls, triangles, quality, IST time + quality selector. */
 export class DebugPanel {
@@ -13,9 +16,16 @@ export class DebugPanel {
 
   constructor(quality: QualityManager) {
     const select = document.getElementById('quality-mode') as HTMLSelectElement;
+    const stored = readMode();
+    if (stored && stored !== quality.mode) quality.setMode(stored);
     select.value = quality.mode;
     select.addEventListener('change', () => {
       quality.setMode(select.value as QualityMode);
+      try {
+        localStorage.setItem(MODE_KEY, select.value);
+      } catch {
+        // storage blocked: the choice lasts until reload
+      }
       select.blur(); // give keys back to the game
     });
   }
@@ -46,5 +56,14 @@ export class DebugPanel {
       ...extra,
     };
     this.text.textContent = Object.entries(rows).map(([k, v]) => `${k.padEnd(11)}${v}`).join('\n');
+  }
+}
+
+function readMode(): QualityMode | null {
+  try {
+    const m = localStorage.getItem(MODE_KEY) as QualityMode | null;
+    return m && MODES.includes(m) ? m : null;
+  } catch {
+    return null;
   }
 }
