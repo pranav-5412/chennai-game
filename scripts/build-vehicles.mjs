@@ -41,7 +41,7 @@ for (const v of VEHICLES) {
     prune(),
     dedup(),
     flatten(),
-    join(),
+    join({ keepNamed: !!v.keepNamed }),
     weld(),
     simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, v.maxTris / before), error: 0.002 }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [v.texture, v.texture] }),
