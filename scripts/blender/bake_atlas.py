@@ -65,7 +65,7 @@ for slot in obj.material_slots:
 
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
-sc.cycles.samples = 4
+sc.cycles.samples = 4  # the colour pass has no lighting or noise: a few samples only anti-alias the edges
 sc.cycles.device = 'CPU'
 bk = sc.render.bake
 bk.use_pass_direct = False
