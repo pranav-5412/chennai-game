@@ -4,10 +4,17 @@ import { GeoBuilder } from './geo';
 import { BEACH_ROAD, BEACH_X, BOUNDS, RIVER, X_LINES, Z_LINES, SIDEWALK_WIDTH, SIDEWALK_HEIGHT, roadHalf, roadSpans, roads, waterRects, type RoadLine } from './layout';
 import { tankRect } from './temple';
 import { asphaltTexture, curbTexture, normalMapFor, pavingTexture } from './textures';
+import { scanned, type ScannedSet } from './scanned';
 
 /** Relief from the asphalt / paving textures (textures.normalMapFor). */
 const ROAD_BUMP = 1.2;
 const PAVE_BUMP = 2;
+/** Scanned sets (world/scanned.ts): normal strength and a colour multiplier over the photo. */
+const ROAD_SCAN = { normal: 1, tint: [0.85, 0.85, 0.87] as [number, number, number] }; // a touch darker: the scan is pale, Chennai tarmac mid grey
+const PAVE_SCAN = { normal: 1, tint: [1.75, 1.68, 1.55] as [number, number, number] }; // the scan is dark grey: lifted to pale dusty concrete
+const EARTH_SCAN = { normal: 1 };
+const EARTH = 0x7d7262; // flat ground colour when the drawn textures are used
+const EARTH_SCAN_TINT = 0xd9cfc0;
 const WHITE = new THREE.Color(0xffffff);
 const UP = new THREE.Vector3(0, 1, 0);
 const DASH = 3; // centre-line dash length (m); gaps are the same
@@ -59,13 +66,24 @@ export function createGround(scene: THREE.Scene, world: RAPIER.World) {
   const earth = new GeoBuilder();
   for (const r of cellsAround(area, [tankRect(), ...water])) {
     const c = [new THREE.Vector3(r.x0, 0, r.z0), new THREE.Vector3(r.x1, 0, r.z0), new THREE.Vector3(r.x1, 0, r.z1), new THREE.Vector3(r.x0, 0, r.z1)];
-    earth.quad(c[0], c[1], c[2], c[3], [[0, 0], [0, 0], [0, 0], [0, 0]], WHITE, UP);
+    earth.quad(c[0], c[1], c[2], c[3], c.map((p) => [p.x, p.z]), WHITE, UP); // UVs in metres (scanned ground)
   }
   // Floor slab (thick: thin colliders let fast things tunnel); the tank pit keeps its own walls.
   for (const r of cellsAround(area, water)) {
     world.createCollider(RAPIER.ColliderDesc.cuboid((r.x1 - r.x0) / 2, 0.5, (r.z1 - r.z0) / 2).setTranslation((r.x0 + r.x1) / 2, -0.5, (r.z0 + r.z1) / 2));
   }
-  const ground = new THREE.Mesh(earth.build(), new THREE.MeshStandardMaterial({ color: 0x7d7262, roughness: 1 }));
+  const earthMat = new THREE.MeshStandardMaterial({ color: EARTH, roughness: 1 });
+  scanned.use('earth', 1, (m) => {
+    // The scan carries its own colour: plain white under it, the flat earth colour without it.
+    earthMat.color.set(m ? EARTH_SCAN_TINT : EARTH);
+    earthMat.map = m?.color ?? null;
+    earthMat.normalMap = m?.normal ?? null;
+    earthMat.normalScale.setScalar(EARTH_SCAN.normal);
+    earthMat.roughnessMap = m?.arm ?? null;
+    earthMat.aoMap = m?.arm ?? null;
+    earthMat.needsUpdate = true;
+  });
+  const ground = new THREE.Mesh(earth.build(), earthMat);
   ground.receiveShadow = true;
   scene.add(ground);
 
@@ -150,15 +168,19 @@ export function createGround(scene: THREE.Scene, world: RAPIER.World) {
   const paveTex = pavingTexture();
   // Rain makes the asphalt darker and shinier (see setWet).
   const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, normalMap: normalMapFor(asphalt, ROAD_BUMP), roughness: 0.95 });
+  const paveMat = new THREE.MeshStandardMaterial({ map: paveTex, normalMap: normalMapFor(paveTex, PAVE_BUMP), roughness: 0.9 });
   const meshes = [
     new THREE.Mesh(asphaltB.build(), roadMat),
     new THREE.Mesh(
       marks.build(),
       new THREE.MeshStandardMaterial({ color: 0xe8e8e0, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }),
     ),
-    new THREE.Mesh(paving.build(), new THREE.MeshStandardMaterial({ map: paveTex, normalMap: normalMapFor(paveTex, PAVE_BUMP), roughness: 0.9 })),
+    new THREE.Mesh(paving.build(), paveMat),
     new THREE.Mesh(curbs.build(), new THREE.MeshStandardMaterial({ map: curbTexture(), roughness: 0.7 })),
   ];
+  // Scanned tarmac and interlocking pavers replace the drawn ones once loaded (world/scanned.ts).
+  scannedSurface(roadMat, 'road', 4, asphalt, roadMat.normalMap!, ROAD_SCAN);
+  scannedSurface(paveMat, 'paving', 1, paveTex, paveMat.normalMap!, PAVE_SCAN);
   for (const m of meshes) {
     m.receiveShadow = true;
     scene.add(m);
@@ -179,7 +201,7 @@ export function createGround(scene: THREE.Scene, world: RAPIER.World) {
     setWet(f: number) {
     roadMat.roughness = 0.95 - 0.6 * f;
     roadMat.metalness = 0.25 * f;
-    roadMat.color.setScalar(1 - 0.35 * f);
+    roadMat.color.copy(roadMat.userData.baseColor as THREE.Color).multiplyScalar(1 - 0.35 * f);
     puddleWet.value = f;
     },
     /**
@@ -337,4 +359,28 @@ function sidewalk(paving: GeoBuilder, curbs: GeoBuilder, world: RAPIER.World, r:
   const c = at(r, (inner + outer) / 2, h / 2, (a + b) / 2);
   const half = at(r, Math.abs(outer - inner) / 2, h / 2, (b - a) / 2);
   world.createCollider(RAPIER.ColliderDesc.cuboid(Math.abs(half.x), half.y, Math.abs(half.z)).setTranslation(c.x, c.y, c.z));
+}
+
+/**
+ * Swap a ground material between its drawn texture and the scanned set when world/scanned.ts
+ * loads one. uvMetres: metres per UV unit on that mesh. The material's colour becomes the tint
+ * (kept in userData.baseColor so rain can darken it from there).
+ */
+function scannedSurface(
+  m: THREE.MeshStandardMaterial, set: ScannedSet, uvMetres: number,
+  drawn: THREE.Texture, drawnNormal: THREE.Texture, look: { normal: number; tint: [number, number, number] },
+) {
+  const base = new THREE.Color(0xffffff);
+  m.userData.baseColor = base;
+  scanned.use(set, uvMetres, (s) => {
+    m.map = s?.color ?? drawn;
+    m.normalMap = s?.normal ?? drawnNormal;
+    m.normalScale.setScalar(s ? look.normal : 1);
+    m.roughnessMap = s?.arm ?? null;
+    m.aoMap = s?.arm ?? null;
+    if (s) base.setRGB(...look.tint, THREE.LinearSRGBColorSpace);
+    else base.setRGB(1, 1, 1);
+    m.color.copy(base);
+    m.needsUpdate = true;
+  });
 }
