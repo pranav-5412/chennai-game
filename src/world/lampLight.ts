@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { depthMaterialByKind } from '../core/depthByKind';
+import { singlePassIfDoubleSided } from '../core/singlePass';
 import { BOUNDS } from './layout';
 
 /**
@@ -111,9 +113,11 @@ function patch(m: THREE.MeshStandardMaterial) {
 const one = (m: THREE.Material) => {
   if (patched.has(m)) return;
   patched.add(m);
+  singlePassIfDoubleSided(m); // same once-per-material walk: transparent cards drawn in one pass
   if ((m as THREE.MeshStandardMaterial).isMeshStandardMaterial) patch(m as THREE.MeshStandardMaterial);
 };
 const visit = (o: THREE.Object3D) => {
+  depthMaterialByKind(o); // same walk over every object: steady shadow-pass programs
   const mats = (o as THREE.Mesh).material;
   if (!mats) return;
   if (Array.isArray(mats)) for (const m of mats) one(m);
