@@ -35,6 +35,7 @@ export function setupQuality(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     dayNight.setFarView(s.far); // ultra: fog ends further out...
     setViewDistance(camera, s.far); // ...and the far plane follows it
     scanned.setSize(textureSizeFor(quality.mode)); // photo-scanned ground and walls, by mode
+    dayNight.setSkyDetail(textureSizeFor(quality.mode)); // HDRI sky photo size, by mode
   };
   quality.onChange(quality.settings);
   const debug = new DebugPanel(quality);
