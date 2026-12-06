@@ -614,6 +614,18 @@ export class Traffic {
     }
   }
 
+  /**
+   * How far ahead (m) a point lies in the lane of a vehicle at p heading this.dir, or -1 if outside.
+   * A method: as a closure it was allocated per vehicle per frame.
+   */
+  private inLane(p: { x: number; z: number }, reach: number, laneHalf: number, x: number, z: number) {
+    const rx = x - p.x;
+    const rz = z - p.z;
+    const along = rx * this.dir.x + rz * this.dir.z;
+    const side = Math.abs(rx * this.dir.z - rz * this.dir.x);
+    return along > 0 && along < reach && side < laneHalf ? along : -1;
+  }
+
   /** Once per frame: decide each vehicle's target speed (corners, obstacles) and honk. */
   update(dt: number, obstacles: Obstacle[]) {
     for (const veh of this.vehicles) {
@@ -632,18 +644,12 @@ export class Traffic {
       let honkable = false;
       let blocked = false;
       let nearest = Infinity; // closest thing of yours in the lane (m)
-      const inLane = (x: number, z: number) => {
-        const rx = x - p.x;
-        const rz = z - p.z;
-        const along = rx * this.dir.x + rz * this.dir.z;
-        const side = Math.abs(rx * this.dir.z - rz * this.dir.x);
-        return along > 0 && along < reach && side < sp.width / 2 + 0.6 ? along : -1;
-      };
+      const laneHalf = sp.width / 2 + 0.6; // inLane() width: half the vehicle plus a margin
       veh.late = Math.max(0, veh.late - dt);
       let mine = false; // the player (or their vehicle) is in the lane ahead
       let cutIn = 0; // how fast it's coming sideways into this lane (m/s)
       for (const o of obstacles) {
-        const along = inLane(o.x, o.z);
+        const along = this.inLane(p, reach, laneHalf, o.x, o.z);
         if (along < 0) continue;
         if (o.player) {
           mine = true;
@@ -663,7 +669,7 @@ export class Traffic {
         for (const other of this.vehicles) {
           if (other === veh || other.off) continue;
           if (veh.pushOn > 0 && other.mode !== 'player') continue; // nosing through a queue, but never through you
-          const along = inLane(other.currPos.x, other.currPos.z);
+          const along = this.inLane(p, reach, laneHalf, other.currPos.x, other.currPos.z);
           if (along < 0) continue;
           if (other.mode === 'player') {
             mine = true;
@@ -683,7 +689,7 @@ export class Traffic {
       if (mine && !veh.sawPlayer && !turning && cutIn > CUT_IN_SPEED && veh.v > LATE_MIN_SPEED && nearest < reach * 0.55 && Math.random() < LATE_CHANCE) {
         veh.late = LATE_SECONDS;
         if (blocker?.mode === 'player') blocker = veh.blocker = null;
-        blocked = obstacles.some((o) => !o.player && inLane(o.x, o.z) >= 0);
+        blocked = obstacles.some((o) => !o.player && this.inLane(p, reach, laneHalf, o.x, o.z) >= 0);
       }
       veh.sawPlayer = mine;
       if (blocked || blocker) target = 0;
