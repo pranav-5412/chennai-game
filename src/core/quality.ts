@@ -6,24 +6,29 @@
  * Step-up is the reverse. AO goes first: it is the costliest GPU effect and the least missed.
  */
 
-export type ShadowLevel = 0 | 1 | 2; // off, 1024, 2048
-export const SHADOW_MAP_SIZES = [0, 1024, 2048] as const;
+export type ShadowLevel = 0 | 1 | 2 | 3; // off, 1024, 2048, 4096 (ultra: also a wider shadow box)
+export const SHADOW_MAP_SIZES = [0, 1024, 2048, 4096] as const;
 
 export interface QualitySettings {
   resScale: number; // multiplier on the capped pixel ratio
   shadows: ShadowLevel;
   effects: boolean; // atmospheric sky + clouds
   post: PostLevel;
+  /** Ultra: fog and the far plane pushed out, so streets run on into the distance (more draw calls). */
+  far: boolean;
 }
-/** 0 = none, 1 = bloom + grade + SMAA (one pass), 2 = + ambient occlusion (core/post.ts). */
-export type PostLevel = 0 | 1 | 2;
+/** 0 = none, 1 = bloom + grade + SMAA (one pass), 2 = + ambient occlusion (half res), 3 = full-res AO, sharper SMAA (core/post.ts). */
+export type PostLevel = 0 | 1 | 2 | 3;
 
-export type QualityMode = 'auto' | 'low' | 'medium' | 'high';
+export type QualityMode = 'auto' | 'low' | 'medium' | 'high' | 'ultra';
 
 export const PRESETS: Record<Exclude<QualityMode, 'auto'>, QualitySettings> = {
-  low: { resScale: 0.6, shadows: 0, effects: false, post: 0 },
-  medium: { resScale: 0.8, shadows: 1, effects: true, post: 1 },
-  high: { resScale: 1, shadows: 2, effects: true, post: 2 },
+  low: { resScale: 0.6, shadows: 0, effects: false, post: 0, far: false },
+  medium: { resScale: 0.8, shadows: 1, effects: true, post: 1, far: false },
+  high: { resScale: 1, shadows: 2, effects: true, post: 2, far: false },
+  /** Desktop graphics cards: 1.5x supersampling (capped at pixel ratio 2), 4096 shadows over a wide box,
+   *  full-res AO, long draw distance. Never picked by auto mode: it is over the laptop budget on purpose. */
+  ultra: { resScale: 1.5, shadows: 3, effects: true, post: 3, far: true },
 };
 
 const RES_MIN = 0.5;
