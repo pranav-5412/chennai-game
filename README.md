@@ -52,7 +52,7 @@ Deploy `dist/` to any static host. On Cloudflare Pages: build command `npm run b
 | H (driving) | Horn |
 | L (driving) | Headlights on / off (they come on by themselves at dusk) |
 | E at the lighthouse door | Go up to the top (E again to come down) |
-| F3 | Debug panel + quality setting |
+| F3 | Debug panel + quality setting (Auto, Low, Medium, High, Ultra for desktop GPUs; remembered per browser) |
 
 ## Other scripts
 - `npm run typecheck` runs TypeScript only.
