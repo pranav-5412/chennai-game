@@ -3,6 +3,7 @@
 # wheels json: [{"name": "wheel_f", "c": [x, y, z], "r": 0.24, "hw": 0.08}, ...] in glTF axes (+y up, metres).
 # Every face whose centre lies inside a wheel's cylinder (radius r round its x axis, half width hw)
 # moves to its own object named after the wheel; the rest stays the body. Exported as one glb.
+# Faces are picked by their centre: picking by vertex would also grab body faces that touch the tyre.
 import bpy, bmesh, json, sys
 from mathutils import Vector
 
