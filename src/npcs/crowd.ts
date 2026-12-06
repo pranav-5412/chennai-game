@@ -53,7 +53,15 @@ type Spawn = Omit<NpcOptions, 'path' | 'position'> & {
   loop?: [number, number][]; y?: number; hours?: [number, number][];
 };
 const DAYTIME: [number, number][] = [[5.5, 23.5]];
-const inHours = (h: number, ranges: [number, number][]) => ranges.some(([a, b]) => (a <= b ? h >= a && h < b : h >= a || h < b));
+/** Plain loop: some() with a closure allocated per person per frame (it runs ~350 times a frame). */
+const inHours = (h: number, ranges: [number, number][]) => {
+  for (let i = 0; i < ranges.length; i++) {
+    const a = ranges[i][0];
+    const b = ranges[i][1];
+    if (a <= b ? h >= a && h < b : h >= a || h < b) return true;
+  }
+  return false;
+};
 
 // Blocks: temple = [2, 2], tank = [1, 2]; [3, 2] is across East Mada Street, etc.
 /**
