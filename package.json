@@ -15,7 +15,8 @@
     "textures": "node scripts/build-textures.mjs",
     "vehicles": "node scripts/build-vehicles.mjs",
     "models": "node scripts/build-models.mjs",
-    "ktx2": "node scripts/build-ktx2.mjs"
+    "ktx2": "node scripts/build-ktx2.mjs",
+    "hdri": "node scripts/build-hdri.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d": "^0.21.0",
