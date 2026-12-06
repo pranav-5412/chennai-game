@@ -14,6 +14,11 @@ const SHADOW_RANGE = 25;
 const ULTRA_SHADOW_RANGE = 60;
 /** PCF filter radius on ultra: softer shadow edges, like a real sun's penumbra. */
 const ULTRA_SHADOW_RADIUS = 2;
+/** Clear-day fog end (m), normal / ultra far view. Keep under renderer.ts CAMERA_FAR / FAR_VIEW_FAR. */
+const FOG_FAR = 170;
+const FAR_VIEW_FOG_FAR = 280;
+/** Ultra far view also starts the haze this much further out. */
+const FAR_VIEW_FOG_NEAR_EXTRA = 35;
 const LIGHT_DISTANCE = 60;
 
 const RAIN_FOG = new THREE.Color(0x9aa3ab);
@@ -62,6 +67,7 @@ export class DayNight {
   readonly skyState: SkyState = { day: 1, dusk: 0, cloud: 0, rain: 0, sunDir: new THREE.Vector3(0, 1, 0) };
   /** Half-size of the shadow box (m): SHADOW_RANGE, or ULTRA_SHADOW_RANGE with the 4096 map. */
   private shadowRange = SHADOW_RANGE;
+  private farView = false;
   private readonly fog = new THREE.Fog(0xffffff, 50, 170);
   private readonly sunDir = new THREE.Vector3();
   private readonly stars: THREE.Points;
@@ -174,8 +180,9 @@ export class DayNight {
     this.fog.color.lerpColors(NIGHT_FOG, DAY_FOG, day).lerp(DUSK_FOG, dusk * 0.6).lerp(MORNING_HAZE, haze * 0.6);
     // Rain: grey, closer fog.
     this.fog.color.lerp(this.rainFog.copy(RAIN_FOG).multiplyScalar(0.3 + 0.7 * day), this.rain * 0.7);
-    this.fog.near = FOG_NEAR - HAZE_NEAR * haze * (1 - this.rain) - 30 * this.rain;
-    this.fog.far = 170 - 90 * this.rain;
+    const nearExtra = this.farView ? FAR_VIEW_FOG_NEAR_EXTRA * (1 - this.rain) : 0;
+    this.fog.near = FOG_NEAR + nearExtra - HAZE_NEAR * haze * (1 - this.rain) - 30 * this.rain;
+    this.fog.far = (this.farView ? FAR_VIEW_FOG_FAR : FOG_FAR) - 90 * this.rain;
 
     // The Preetham sky goes pitch black after dusk: the night dome (skyDome.ts) fades in over it.
     this.sky.visible = this.effects && e > -0.1;
@@ -197,6 +204,11 @@ export class DayNight {
   /** Effects off = skip the per-pixel sky/cloud shader; the fog-coloured background shows instead. */
   setEffects(on: boolean) {
     this.effects = on;
+  }
+
+  /** Ultra: fog ends further out (renderer.setViewDistance moves the far plane to match). */
+  setFarView(on: boolean) {
+    this.farView = on;
   }
 
   setShadowMapSize(size: number) {
