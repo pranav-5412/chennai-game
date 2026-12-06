@@ -24,6 +24,10 @@ interface Source {
   front?: 1 | -1;
   /** Lamps to add when the model has no light materials: [x, y] on the front / back face (m). */
   lamps?: { head: [number, number][]; tail: [number, number][] };
+  /** Move the model along z after fitting (m), so its seat lines up with the procedural one's rider pose. */
+  shiftZ?: number;
+  /** Number plates: front / back [y, z] (m, after shiftZ) and width; default: on the front / back faces, car size. */
+  plate?: { front: [number, number]; back: [number, number]; width: number };
 }
 const SOURCES: Record<Name, Source> = {
   hatch: { file: 'hatch.glb', body: 'Cube007', size: [3.85, 1.7, 1.5] },
@@ -42,7 +46,7 @@ const TAIL_MAT = /taillight|tail/i;
 const HIDE_MAT = /numplate/i; // their blank plates: ours go on top
 
 interface Part { geo: THREE.BufferGeometry; mat: THREE.Material; role: 'paint' | 'glass' | 'head' | 'tail' | 'other' }
-interface Template { lamps?: Source['lamps']; parts: Part[]; wheels: { geo: THREE.BufferGeometry; at: THREE.Vector3 }[]; wheelR: number; plateY: number; front: number; back: number; roof: number }
+interface Template { plate?: Source['plate']; lamps?: Source['lamps']; parts: Part[]; wheels: { geo: THREE.BufferGeometry; at: THREE.Vector3 }[]; wheelR: number; plateY: number; front: number; back: number; roof: number }
 const templates = new Map<Name, Template>();
 
 /** Flat-coloured parts share one material: their colour moves into the vertices. */
@@ -113,7 +117,7 @@ function prepare(root: THREE.Object3D, src: Source): Template {
   const [L, W, H] = src.size;
   const s = new THREE.Vector3(W / (box.max.x - box.min.x), H / (box.max.y - box.min.y), L / (box.max.z - box.min.z));
   const zMid = (box.max.z + box.min.z) / 2;
-  const fit = new THREE.Matrix4().makeScale(s.x, s.y, s.z).multiply(new THREE.Matrix4().makeTranslation(0, -box.min.y, -zMid)).multiply(toLocal);
+  const fit = new THREE.Matrix4().makeTranslation(0, 0, src.shiftZ ?? 0).multiply(new THREE.Matrix4().makeScale(s.x, s.y, s.z)).multiply(new THREE.Matrix4().makeTranslation(0, -box.min.y, -zMid)).multiply(toLocal);
   const local = (m: THREE.Mesh) => floats(m.geometry).applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit, m.matrixWorld));
 
   // Body parts by role; flat-coloured "other" parts merge into one vertex-coloured mesh.
@@ -149,7 +153,8 @@ function prepare(root: THREE.Object3D, src: Source): Template {
     return { geo: g, at };
   });
   const wheelR = wheels.length ? bakedBox(wheels[0].geo).getSize(new THREE.Vector3()).y / 2 : 0.3;
-  return { lamps: src.lamps, parts, wheels, wheelR, plateY, front: L / 2, back: -L / 2, roof: H };
+  const dz = src.shiftZ ?? 0;
+  return { plate: src.plate, lamps: src.lamps, parts, wheels, wheelR, plateY, front: L / 2 + dz, back: -L / 2 + dz, roof: H };
 }
 
 /**
@@ -227,7 +232,8 @@ export function importedModel(name: Name, group: THREE.Group, colour: number | n
     lamp(t.lamps.head, t.front, head, 0.16);
     lamp(t.lamps.tail, t.back, tail, 0.1);
   }
-  addPlates(group, plate, kind, { y: t.plateY, z: t.front }, { y: t.plateY + 0.1, z: t.back }, 0.42);
+  if (t.plate) addPlates(group, plate, kind, { y: t.plate.front[0], z: t.plate.front[1] }, { y: t.plate.back[0], z: t.plate.back[1] }, t.plate.width);
+  else addPlates(group, plate, kind, { y: t.plateY, z: t.front }, { y: t.plateY + 0.1, z: t.back }, 0.42);
   const wheels = t.wheels.map((w) => {
     const m = new THREE.Mesh(w.geo, (w.geo.userData.mat as THREE.Material) ?? wheelMat);
     m.position.copy(w.at);
