@@ -50,6 +50,20 @@ let up: QualitySettings = prev;
 for (let i = 0; i < 10; i++) up = stepUp(up) ?? up;
 assert(JSON.stringify(up) === JSON.stringify(PRESETS.high), 'step-up climbs back to high');
 assert(stepUp(PRESETS.high) === null, 'high is the ceiling');
+// Ultra (manual only): stepping down sheds full-res AO, the far view, supersampling and 4096 shadows,
+// in that order, and lands exactly on high; auto mode never climbs back above high.
+{
+  const steps: string[] = [];
+  let u: QualitySettings | null = { ...PRESETS.ultra };
+  while (u && JSON.stringify(u) !== JSON.stringify(PRESETS.high)) {
+    const next: QualitySettings | null = stepDown(u);
+    if (!next) break;
+    steps.push(next.post !== u.post ? 'post' : next.far !== u.far ? 'far' : next.resScale !== u.resScale ? 'res' : 'shadows');
+    u = next;
+  }
+  assert(steps.join(',') === 'post,far,res,shadows', `ultra step-down order: ${steps}`);
+  assert(JSON.stringify(u) === JSON.stringify(PRESETS.high), 'ultra steps down to exactly high');
+}
 
 // --- Fares ---
 assert(fare(0) === 40, 'minimum fare is the base fare');
