@@ -34,3 +34,4 @@ assets-source/
 # Cloudflare / Vite caches
 .wrangler/
 .vite/
+smoke.png
