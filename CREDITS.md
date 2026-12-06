@@ -68,3 +68,14 @@ Photo-scanned sets in `public/textures/<set>/` (resized to 2048 / 1024 / 512 px 
 | Grey Plaster 02 | `plaster` | Rob Tuytel | https://polyhaven.com/a/grey_plaster_02 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Coast Sand 01 | `sand` | Rob Tuytel | https://polyhaven.com/a/coast_sand_01 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dry Ground 01 | `earth` | Rob Tuytel | https://polyhaven.com/a/dry_ground_01 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## Sky (HDRI)
+
+Pure-sky HDRIs in `public/sky/` (upper hemisphere, sun painted out, 4096 / 2048 px WebP by `npm run hdri`; world/hdriSky.ts). Poly Haven assets are CC0: credit is not required and is given anyway.
+
+| Asset | Game sky | Author | Source | License |
+|---|---|---|---|---|
+| Kloppenheim 06 (Pure Sky) | `dusk` | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloppenheim_06_puresky | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Evening Road 01 (Pure Sky) | `low` | Sergej Majboroda, Jarod Guest | https://polyhaven.com/a/evening_road_01_puresky | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Kloofendal 48d Partly Cloudy (Pure Sky) | `noon` | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Kloofendal Overcast (Pure Sky) | `overcast` | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
