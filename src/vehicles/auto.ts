@@ -67,14 +67,14 @@ export class AutoRickshaw {
   private readonly vehicle: RAPIER.DynamicRayCastVehicleController;
   private readonly wheelMeshes: THREE.Object3D[] = [];
   private readonly headlight: THREE.MeshStandardMaterial;
-  private readonly paintMat: THREE.MeshStandardMaterial;
+  private readonly applyPaint: (colour: number) => void;
   /** Each drawn wheel's resting position (model space), so a model can have its wheels where its body has them. */
   private readonly wheelRest: THREE.Vector3[] = [];
   private sticker: THREE.Mesh | null = null;
 
   /** Body colour (paint job at the mechanic). */
   paint(colour: number) {
-    this.paintMat.color.setHex(colour);
+    this.applyPaint(colour);
   }
 
   /** The classic back-panel sticker: அம்மா அப்பா ஆசீர்வாதம் (Amma Appa Aasirvadham). */
@@ -121,7 +121,7 @@ export class AutoRickshaw {
 
   constructor(scene: THREE.Scene, world: RAPIER.World, position: THREE.Vector3, heading = 0) {
     const { headlight, tail, wheels, paint } = buildAutoModel(this.group, PLATE);
-    this.paintMat = paint;
+    this.applyPaint = (c) => paint.color.setHex(c);
     this.wheelMeshes.push(...wheels);
     this.wheelRest.push(...WHEELS.map((w) => new THREE.Vector3(w.x, WHEEL_RADIUS, w.z)));
     this.headlight = headlight;
