@@ -12,7 +12,8 @@ export interface TownEventDeps {
   phone: { notify(text: string): void };
 }
 
-/** Each hour, the places whose crowds leave then: stop name, how many ride orders, phone alert. */
+/** Each hour, the places whose crowds leave then: stop name, how many ride orders, phone alert.
+ *  A new crowd is one row here (its hours and stop come from missions/data.ts). */
 const HOURLY: { hours: readonly number[]; stop: string; orders: number; line: keyof typeof PLACE_LINES }[] = [
   { hours: SHOW_ENDS, stop: CINEMA, orders: 2, line: 'showOver' },
   { hours: TIDEL_RUSH, stop: TIDEL, orders: 2, line: 'tidelRush' },
