@@ -783,43 +783,37 @@ export class Traffic {
    * already-shoved vehicle goes limp too. Records poses for interpolation.
    */
   private readonly limp = new Set<RAPIER.Collider>(); // reused every physics step
+  /** Collider -> its vehicle, rebuilt each step (reused map): contact callbacks get colliders. */
+  private readonly byCollider = new Map<RAPIER.Collider, Vehicle>();
+  // State for onContact during one afterStep (a bound method, so no closure per call).
+  private contactSource: RAPIER.Collider | null = null;
+  private contactPushers: RAPIER.Collider[] = [];
+  private contactYours: RAPIER.Collider | null = null;
+  private contactYoursVel: { x: number; z: number } | null = null;
 
   afterStep(world: RAPIER.World, pushers: RAPIER.Collider[], yours: RAPIER.Collider | null = null, yoursVel: { x: number; z: number } | null = null) {
     const limp = this.limp;
     limp.clear();
-    for (const v of this.vehicles) if (v.knocked > 0) limp.add(v.collider);
+    this.byCollider.clear();
+    for (const v of this.vehicles) {
+      this.byCollider.set(v.collider, v);
+      if (v.knocked > 0) limp.add(v.collider);
+    }
+    this.contactPushers = pushers;
+    this.contactYours = yours;
+    this.contactYoursVel = yoursVel;
+    // Ask Rapier for the few pushers' and limp vehicles' contacts (usually 1-3 colliders), not every
+    // vehicle's: each vehicle always touches the ground, so per-vehicle queries ran ~40 callbacks a step.
+    for (const src of pushers) {
+      this.contactSource = src;
+      world.contactPairsWith(src, this.onContact);
+    }
+    for (const src of limp) {
+      if (pushers.includes(src)) continue; // already asked as a pusher
+      this.contactSource = src;
+      world.contactPairsWith(src, this.onContact);
+    }
     for (const veh of this.vehicles) {
-      world.contactPairsWith(veh.collider, (other) => {
-        const byPlayer = pushers.includes(other);
-        if (!byPlayer && !limp.has(other)) return;
-        // A limp neighbour only passes it on with a real knock; two resting against each other
-        // would otherwise keep each other limp forever.
-        if (!byPlayer) {
-          const ov = other.parent()!.linvel();
-          if (Math.hypot(veh.pvx - ov.x, veh.pvz - ov.z) < LIMP_PASS_SPEED) return;
-        }
-        if (byPlayer && veh.knocked <= 0) {
-          this.honk(veh.kind);
-          // Vehicle against vehicle: how hard, and whose fault.
-          if (other === yours && veh.mode !== 'player') {
-            const b = yoursVel ?? other.parent()!.linvel();
-            const closing = Math.hypot(veh.pvx - b.x, veh.pvz - b.z);
-            const yoursMoving = Math.hypot(b.x, b.z) > 1.5;
-            if (closing > CRASH_SPEED && (veh.late > 0 || yoursMoving)) { // stopped and nobody cut in: not a crash of yours
-              const theirs = veh.late > 0;
-              // A hard knock shoves the lighter one more (on top of the contact itself).
-              const t = veh.body.translation();
-              const o = other.parent()!.translation();
-              const d = Math.hypot(t.x - o.x, t.z - o.z) || 1;
-              const push = theirs ? 0 : SPEC[veh.kind].mass * Math.min(closing, 12) * 0.25;
-              veh.body.applyImpulse({ x: ((t.x - o.x) / d) * push, y: 0, z: ((t.z - o.z) / d) * push }, true);
-              this.onCrash(veh, closing, theirs);
-            }
-          }
-          veh.late = 0;
-        }
-        veh.knocked = KNOCK_SECONDS;
-      });
       const t = veh.body.translation();
       const r = veh.body.rotation();
       veh.prevPos.copy(veh.currPos);
@@ -828,6 +822,46 @@ export class Traffic {
       veh.currRot.set(r.x, r.y, r.z, r.w);
     }
   }
+
+  /** A pusher or limp vehicle (contactSource) touches `touched`: if that is a vehicle, it goes limp. */
+  private readonly onContact = (touched: RAPIER.Collider) => {
+    const veh = this.byCollider.get(touched);
+    const other = this.contactSource;
+    if (!veh || !other) return;
+    const pushers = this.contactPushers;
+    const limp = this.limp;
+    const yours = this.contactYours;
+    const yoursVel = this.contactYoursVel;
+    const byPlayer = pushers.includes(other);
+    if (!byPlayer && !limp.has(other)) return;
+    // A limp neighbour only passes it on with a real knock; two resting against each other
+    // would otherwise keep each other limp forever.
+    if (!byPlayer) {
+      const ov = other.parent()!.linvel();
+      if (Math.hypot(veh.pvx - ov.x, veh.pvz - ov.z) < LIMP_PASS_SPEED) return;
+    }
+    if (byPlayer && veh.knocked <= 0) {
+      this.honk(veh.kind);
+      // Vehicle against vehicle: how hard, and whose fault.
+      if (other === yours && veh.mode !== 'player') {
+        const b = yoursVel ?? other.parent()!.linvel();
+        const closing = Math.hypot(veh.pvx - b.x, veh.pvz - b.z);
+        const yoursMoving = Math.hypot(b.x, b.z) > 1.5;
+        if (closing > CRASH_SPEED && (veh.late > 0 || yoursMoving)) { // stopped and nobody cut in: not a crash of yours
+          const theirs = veh.late > 0;
+          // A hard knock shoves the lighter one more (on top of the contact itself).
+          const t = veh.body.translation();
+          const o = other.parent()!.translation();
+          const d = Math.hypot(t.x - o.x, t.z - o.z) || 1;
+          const push = theirs ? 0 : SPEC[veh.kind].mass * Math.min(closing, 12) * 0.25;
+          veh.body.applyImpulse({ x: ((t.x - o.x) / d) * push, y: 0, z: ((t.z - o.z) / d) * push }, true);
+          this.onCrash(veh, closing, theirs);
+        }
+      }
+      veh.late = 0;
+    }
+    veh.knocked = KNOCK_SECONDS;
+  };
 
   /** Once per frame: blend the last two physics poses into the models, spin the wheels. */
   /** eye: camera position, for distance detail (far vehicles drop wheels / driver, very far ones aren't drawn). */
