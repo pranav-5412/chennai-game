@@ -24,7 +24,7 @@ interface Source {
   /** Which way the model faces when there's no headlight material to tell. */
   front?: 1 | -1;
   /** Lamps to add when the model has no light materials: [x, y] on the front / back face (m). */
-  lamps?: { head: [number, number][]; tail: [number, number][]; headZ?: number; tailZ?: number };
+  lamps?: { head: [number, number][]; tail: [number, number][]; headZ?: number; tailZ?: number; round?: boolean };
   /** Move the model along z after fitting (m), so its seat lines up with the procedural one's rider pose. */
   shiftZ?: number;
   /** Number plates: front / back [y, z] (m, after shiftZ) and width; default: on the front / back faces, car size. */
@@ -240,14 +240,16 @@ export function importedModel(name: Name, group: THREE.Group, colour: number | n
     group.add(mesh);
   }
   if (t.lamps) {
-    const lamp = (at: [number, number][], z: number, mat: THREE.Material, w: number) => {
+    // round: lens discs over the model's own round headlamps (the auto); else boxes.
+    const headGeo = t.lamps.round ? new THREE.CircleGeometry(0.055, 12) : null;
+    const lamp = (at: [number, number][], z: number, mat: THREE.Material, w: number, geo: THREE.BufferGeometry | null = null) => {
       for (const [x, y] of at) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, w * 0.7, 0.04), mat);
+        const m = new THREE.Mesh(geo ?? new THREE.BoxGeometry(w, w * 0.7, 0.04), mat);
         m.position.set(x, y, z);
         group.add(m);
       }
     };
-    lamp(t.lamps.head, t.lamps.headZ ?? t.front, head, 0.16);
+    lamp(t.lamps.head, t.lamps.headZ ?? t.front, head, 0.16, headGeo);
     lamp(t.lamps.tail, t.lamps.tailZ ?? t.back, tail, 0.1);
   }
   if (t.plate) addPlates(group, plate, kind, { y: t.plate.front[0], z: t.plate.front[1] }, { y: t.plate.back[0], z: t.plate.back[1] }, t.plate.width);
