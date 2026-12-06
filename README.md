@@ -2,7 +2,7 @@
 
 A browser open-world game set in Mylapore, Chennai. You inherit your uncle's old auto rickshaw: pick up passengers, earn fares, and pay off the auto before the moneylender takes it. The day/night cycle follows real Chennai time (IST).
 
-Built with Vite, TypeScript, three.js and Rapier physics. Runs as a static site.
+Built with Vite, TypeScript, three.js and Rapier physics (a 1.2 MB gzip wasm file, streamed). Runs as a static site.
 
 > Status: early prototype. Walk around Mylapore, get into uncle's auto, accept ride orders on your phone, earn fares and repay the moneylender. Weather is live from Chennai.
 
