@@ -486,6 +486,7 @@ export class Traffic {
     let wheelR = 0.21;
     let lights: THREE.MeshStandardMaterial[] = [];
     const imported = kind === 'auto' && colour === undefined ? importedModel('auto', group, null, 'commercial') : null; // fleet autos are painted: procedural
+    // The coach carries no route board: a private / contract bus, so commercial plates, no MTC livery.
     const importedBus = kind === 'bus' && Math.random() < IMPORTED_BUS_SHARE ? importedModel('bus', group, null, 'commercial') : null;
     if (imported || importedBus) {
       const m = (imported ?? importedBus)!;
