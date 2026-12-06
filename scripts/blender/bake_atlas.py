@@ -36,6 +36,7 @@ for uv in list(obj.data.uv_layers):
     if uv.name != src_uv:
         obj.data.uv_layers.remove(uv)
 
+# Decimate before unwrapping: Smart UV on the final faces gives fewer, larger islands.
 tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
 if tris > target:
     mod = obj.modifiers.new('dec', 'DECIMATE')
