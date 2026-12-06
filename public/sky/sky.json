@@ -1,0 +1,38 @@
+{
+  "range": 8,
+  "below": 6,
+  "widths": [
+    4096,
+    2048
+  ],
+  "skies": [
+    {
+      "name": "dusk",
+      "id": "kloppenheim_06_puresky",
+      "kind": "sun",
+      "sunU": 0.6119,
+      "sunElev": 4.6
+    },
+    {
+      "name": "low",
+      "id": "evening_road_01_puresky",
+      "kind": "sun",
+      "sunU": 0.5968,
+      "sunElev": 10
+    },
+    {
+      "name": "noon",
+      "id": "kloofendal_48d_partly_cloudy_puresky",
+      "kind": "sun",
+      "sunU": 0.5951,
+      "sunElev": 47.9
+    },
+    {
+      "name": "overcast",
+      "id": "kloofendal_overcast_puresky",
+      "kind": "overcast",
+      "sunU": 0.5819,
+      "sunElev": 23.1
+    }
+  ]
+}
