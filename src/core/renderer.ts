@@ -4,6 +4,8 @@ const CAMERA_FAR = 200;
 
 /** Never render above this device pixel ratio; high-DPI laptops would otherwise render 4x the pixels. */
 const MAX_PIXEL_RATIO = 1.5;
+/** Hard ceiling with ultra's supersampling (resScale > 1): a 1x screen renders 1.5x, a 2x screen stops at 2x. */
+const SUPERSAMPLE_CAP = 2;
 
 /**
  * Colour grade: ACES, then a little more colour (Chennai is saturated, the plain ACES look is
@@ -60,7 +62,11 @@ export function createRenderer() {
   return { renderer, scene, camera };
 }
 
-/** scale < 1 renders fewer pixels and lets the browser upscale (the cheapest quality knob). */
+/**
+ * scale < 1 renders fewer pixels and lets the browser upscale (the cheapest quality knob);
+ * scale > 1 (ultra) renders more pixels than the screen has and averages them down: smoother edges,
+ * steadier thin lines (cables, railings, lane marks).
+ */
 export function setRenderScale(renderer: THREE.WebGLRenderer, scale: number) {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO) * scale);
+  renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, MAX_PIXEL_RATIO) * scale, SUPERSAMPLE_CAP));
 }
