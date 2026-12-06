@@ -272,6 +272,8 @@ src/
     hospital.ts        Isabel Hospital (layout.HOSPITAL_LOT): respawn spot after fainting / being shot
     props.ts           instanced street lamps (+ light pools), trees, street-name sign posts; colliders
     sky.ts             DayNight: sky shader, sun/moon light, hemisphere ambient, fog, `night` factor
+    hdriSky.ts         photographed day sky (public/sky HDRIs): blend by sun height, turned to the sun, overcast by cloud, haze into the fog
+    skyPick.ts         which HDRI skies to blend and how far to turn them (pure, checked)
     cascades.ts        ultra: 3 cascaded shadow maps (three CSM chunks installed globally, splits baked in, on when 3 shadow lights exist); markCaster puts big static meshes on CASTER_LAYER
     solar.ts           IST clock + sun direction over Chennai (pure math)
     weather.ts         Open-Meteo live weather (temp, rain, cloud) + rain streaks; R = test override
