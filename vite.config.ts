@@ -13,7 +13,7 @@ export default defineConfig({
         // Separate vendor chunks: game-code deploys don't invalidate the cached engine files.
         codeSplitting: {
           groups: [
-            { name: 'rapier', test: /@dimforge/ },
+            { name: 'rapier', test: /@dimforge/ }, // JS glue only: the wasm is its own hashed asset
             { name: 'three', test: /node_modules[\/]three/ },
           ],
         },
