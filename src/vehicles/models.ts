@@ -224,7 +224,8 @@ function profile(w: number, bevel: number, draw: (s: THREE.Shape) => void) {
 
 /** Step-through scooter (Activa / Jupiter style): leg shield, floorboard, big rounded rear body. */
 export function scooterModel(group: THREE.Group, colour: number, plate = randomPlate('private')): VehicleModel {
-  // Half the scooters are the imported old geared one (its own worn paint), half the modern procedural one.
+  // Half the scooters are the imported old geared one (its own worn paint, so colour is ignored), half the
+  // modern procedural one; even / odd colour values split them, so a vehicle keeps its look across rebuilds.
   if (colour % 2 === 0) {
     const old = importedModel('scooter', group, null, 'private', plate);
     if (old) return old;
