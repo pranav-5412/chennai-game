@@ -50,6 +50,8 @@ const LINES = {
 };
 
 const pick = <T>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+/** Scratch target for each officer's per-step kinematic move. */
+const OFFICER_AT = new THREE.Vector3();
 const yawOf = (r: { x: number; y: number; z: number; w: number }) => Math.atan2(2 * (r.w * r.y + r.x * r.z), 1 - 2 * (r.y * r.y + r.x * r.x));
 
 export interface PoliceContext {
@@ -567,7 +569,7 @@ export class Police {
     o.anim.update(dt);
     o.aiming = aiming;
     if (aiming) this.aim(o, ctx, dt);
-    o.body.setNextKinematicTranslation({ x: p.x, y: p.y + 0.9, z: p.z });
+    o.body.setNextKinematicTranslation(OFFICER_AT.set(p.x, p.y + 0.9, p.z));
     return r;
   }
 
