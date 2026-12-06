@@ -50,7 +50,8 @@ export class Cascades {
     return this.on;
   }
 
-  /** size: shadow map size per cascade; 0 = off (the sun's own single shadow box takes over). */
+  /** size: shadow map size per cascade; 0 = off (the sun's own single shadow box takes over).
+   *  On / off changes the light count, so every lit material recompiles once (a short hitch). */
   setSize(size: number, radius: number) {
     this.on = size > 0;
     if (this.on) {
