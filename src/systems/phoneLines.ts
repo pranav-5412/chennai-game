@@ -1,5 +1,6 @@
 // Phone messages and names for main.ts's story, fleet, rent, garage and home events (Tanglish data).
 // Kept out of the systems that send them (CLAUDE.md: player-facing text lives in data files).
+// Placeholders in {braces} are filled by the sender with .replace().
 
 /** Messages when a chapter opens. */
 export const STORY_LINES: Record<number, [string, string][]> = {
