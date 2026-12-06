@@ -36,6 +36,7 @@ for (const v of VEHICLES) {
       if (v.drop.test(p.getMaterial()?.getName() ?? '')) p.dispose();
     }
   }
+  if (v.metal !== undefined) for (const m of doc.getRoot().listMaterials()) m.setMetallicFactor(v.metal);
   const before = trisOf(doc);
   await doc.transform(
     prune(),
