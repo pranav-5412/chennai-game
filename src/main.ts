@@ -7,7 +7,7 @@ import { enablePointerLock, input } from './core/input';
 import { startLoop } from './core/loop';
 import { watchContextLoss } from './core/contextLoss';
 import { QualityManager, SHADOW_MAP_SIZES } from './core/quality';
-import { createRenderer, setRenderScale } from './core/renderer';
+import { createRenderer, setRenderScale, setViewDistance } from './core/renderer';
 import { PostFx } from './core/post';
 import { Director } from './cutscene/director';
 import { openingScene } from './cutscene/opening';
@@ -986,6 +986,8 @@ async function main() {
     post.resize();
     dayNight.setShadowMapSize(SHADOW_MAP_SIZES[s.shadows]);
     dayNight.setEffects(s.effects);
+    dayNight.setFarView(s.far); // ultra: fog ends further out...
+    setViewDistance(camera, s.far); // ...and the far plane follows it
   };
   quality.onChange(quality.settings);
   const debug = new DebugPanel(quality);
