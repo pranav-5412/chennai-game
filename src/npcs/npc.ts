@@ -14,6 +14,10 @@ export type PoseClip = 'idle' | 'sit_idle' | 'sit_talk';
 /** Seconds per bite for people eating at a table (plate -> mouth -> chew -> back). */
 const EAT_BITE = 3.2;
 const EAT_MOUTH = new THREE.Vector3();
+/** Scratch target for setNextKinematicTranslation (every walker, every frame): no object per call. */
+const KIN = new THREE.Vector3();
+/** Moves under this (m) do not reach the collider: sitters and stall keepers stay still. */
+const MOVE_EPS = 0.002;
 const SIT_DROP = 0.42; // m: lowers a seated (Quaternius) NPC so the hips rest on a ~0.45 m seat
 const SEAT_ABOVE = 0.5; // posed sitters: seat top is this far above their position (crowd.addPosed convention)
 const HIPS_ABOVE_SEAT = 0.1; // Mixamo sitters: hip joint height over the seat (as the hero's meals)
@@ -63,6 +67,8 @@ export class Npc {
   private readonly animator: Animator;
   private readonly body: RAPIER.RigidBody;
   private readonly colliderLift: number;
+  /** Where the collider was last sent: Rapier allocates per call, so standing people skip it. */
+  private readonly sentAt = new THREE.Vector3(NaN, NaN, NaN);
   private path: THREE.Vector3[];
   private readonly moveClip: 'walk' | 'run';
   private readonly speed: number;
@@ -308,7 +314,7 @@ export class Npc {
       this.animator.update(dt);
       this.busy -= dt;
       const q = this.root.position;
-      this.body.setNextKinematicTranslation({ x: q.x, y: q.y + this.colliderLift, z: q.z });
+      this.moveCollider(q);
       return damage;
     }
     if (this.busy <= 0 && this.hits > 0) this.hits = Math.max(0, this.hits - dt * 0.1);
@@ -334,8 +340,14 @@ export class Npc {
     if (drawn) this.animator.update(dt);
     if (drawn && this.eating && this.busy <= 0) this.bite(dt);
     const p = this.root.position;
-    this.body.setNextKinematicTranslation({ x: p.x, y: p.y + this.colliderLift, z: p.z });
+    this.moveCollider(p);
     return damage;
+  }
+
+  private moveCollider(p: THREE.Vector3) {
+    if (this.sentAt.distanceToSquared(p) < MOVE_EPS * MOVE_EPS) return;
+    this.sentAt.copy(p);
+    this.body.setNextKinematicTranslation(KIN.set(p.x, p.y + this.colliderLift, p.z));
   }
 
   private walk(dt: number) {
