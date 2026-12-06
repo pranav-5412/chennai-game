@@ -2,6 +2,7 @@
 // Usage: npm run vehicles      (ONLY=scooter npm run vehicles for one)
 // Drops helper nodes (display stands), welds, simplifies past MAX_TRIS, textures to WebP at TEXTURE_SIZE,
 // Meshopt compression. src/vehicles/imported.ts turns each file into a game vehicle at load.
+// Then run npm run ktx2: it turns the WebP textures written here into KTX2 (less video memory).
 // Adding one: unzip the Sketchfab glTF download into assets-source/vehicles/<dir>/, add a row below,
 // run the script, then add a Source in imported.ts (body node name, size, front) and a row in CREDITS.md.
 // Many materials: bake them to one atlas first with scripts/blender/bake_atlas.py. Wheels baked into the body:
