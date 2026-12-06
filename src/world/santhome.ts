@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuilder } from './geo';
 import { BEACH_FAIR, FISH_MARKET } from './layout';
 import { pavingTexture } from './textures';
+import { scanned } from './scanned';
 
 /*
  * Santhome, east of Mylapore: San Thome Basilica, Marina-style lighthouse, beach and sea.
@@ -23,6 +24,8 @@ const SEA_X0 = 198; // sea starts under the wet sand; the sand slope decides whe
 const SEA_X1 = 700;
 const SEA_Z = 1000;
 const SEA_Y = -0.05;
+/** detail.webp averages 0.92: lift it back so the sand's vertex colours keep their strength. */
+const SAND_DETAIL_LIFT = 1.08;
 const SEA_WALL_X = 204; // no wading: the beach ends at the waterline (the foam band)
 const LOT = { x0: 77.5, x1: 117.5, z0: -17.5, z1: 17.5 };
 const LIGHTHOUSE = { x: 150, z: -80 };
@@ -130,7 +133,17 @@ export function createSanthome(scene: THREE.Scene, world: RAPIER.World) {
     sandGeo.computeVertexNormals();
     world.createCollider(RAPIER.ColliderDesc.trimesh(pos.array as Float32Array, new Uint32Array(sandGeo.index!.array)));
   }
-  const sand = new THREE.Mesh(sandGeo, new THREE.MeshStandardMaterial({ map: sandTexture(), vertexColors: true, roughness: 0.95 }));
+  const sandMat = new THREE.MeshStandardMaterial({ map: sandTexture(), vertexColors: true, roughness: 0.95 });
+  const drawnSand = sandMat.map!;
+  // Scanned sand (world/scanned.ts): its greyscale detail keeps the dry -> wet vertex colours.
+  scanned.use('sand', 4, (m) => {
+    sandMat.map = m?.detail ?? drawnSand;
+    sandMat.normalMap = m?.normal ?? null;
+    sandMat.roughnessMap = m?.arm ?? null;
+    sandMat.color.setScalar(m ? SAND_DETAIL_LIFT : 1);
+    sandMat.needsUpdate = true;
+  });
+  const sand = new THREE.Mesh(sandGeo, sandMat);
   sand.receiveShadow = true;
 
   // --- Sea: swell displaced in the vertex shader (bigger offshore, almost flat at the shore).
