@@ -31,6 +31,40 @@
 <!-- ENTRIES: newest at the top -->
 
 <section>
+  <h2>11. HDRI sky</h2>
+  <p class="meta">2026-12-06 · 17 commits, d719a04 to this entry · not pushed yet</p>
+  <ul>
+    <li>The day sky is now 4 real sky photos (free CC0 HDRIs from Poly Haven) in place of the computer-drawn sky.</li>
+    <li>Dawn and dusk use a sunset photo, low sun an evening photo, high sun a noon photo with big clouds. The game blends the two that match the sun's height.</li>
+    <li>Each photo turns so its glowing patch sits where the real sun is. The sun disc itself is drawn at the clock's position.</li>
+    <li>Cloudy or rainy live weather blends in an overcast photo.</li>
+    <li>The photos are paled and fade into the haze at the horizon, so they look like humid Chennai air.</li>
+    <li>Car paint and glass reflect the same photographed sky.</li>
+    <li>Night keeps the moon, stars and city glow from before.</li>
+    <li>Same draw calls. 0.8 MB download. <code>npm run hdri</code> re-downloads and re-packs the photos.</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="../shots/hdri-beach-noon.jpg"><figcaption>Santhome beach, 11 am</figcaption></figure>
+    <figure><img src="../shots/hdri-dawn.jpg"><figcaption>Sunrise over the sea</figcaption></figure>
+    <figure><img src="../shots/hdri-rain.jpg"><figcaption>Rain: overcast sky</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>10. Technical pass: tests, download size, memory, code tidy-up</h2>
+  <p class="meta">2026-12-06 · 93 commits, 5e896c1 to ff4c638 · not pushed yet</p>
+  <ul>
+    <li>Smoke test: <code>npm run smoke</code> opens the built game in Chrome, skips the opening, plays 8 s and fails on any error. CI runs it on every push (not yet seen running on GitHub).</li>
+    <li>Physics engine download: 1.67 MB to 1.24 MB (compressed), by loading Rapier's wasm file directly.</li>
+    <li>Less garbage per frame: crowd update 108 KB to 24 KB, iterators 49 KB to 0. Rapier's own 400 KB is inside the library.</li>
+    <li>main.ts split: phone texts, town event alerts, quality setup, headlight and browser guards moved to <code>src/systems/</code> (2,061 to 1,887 lines).</li>
+    <li>Ultra shadows: 3 cascades of 2048 px reach 120 m, so buildings down the street cast shadows. Not on High: +160 draw calls.</li>
+    <li>Character and vehicle textures are KTX2: video memory 257 MB to 64 MB. Download grows 2.5 MB. Signs and shop textures are still uncompressed.</li>
+  </ul>
+  <p>Smoke test after each step: about 220 fps, 0 errors.</p>
+</section>
+
+<section>
   <h2>9. Realistic vehicles, part 4: your own auto</h2>
   <p class="meta">2026-12-06 · 16 commits, 55f988e to this entry · not pushed yet</p>
   <ul>
