@@ -235,6 +235,7 @@ export function importedModel(name: Name, group: THREE.Group, colour: number | n
       mat = m;
     }
     const mesh = new THREE.Mesh(p.geo, mat);
+    mesh.name = p.role; // paintableYellow finds the textured body by it
     mesh.castShadow = p.role !== 'glass' && p.role !== 'head' && p.role !== 'tail';
     mesh.receiveShadow = true;
     group.add(mesh);
