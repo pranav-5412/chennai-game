@@ -90,3 +90,17 @@ shop atlases and the hero's 1K textures. Worth a look if integrated-GPU memory r
 - **F3**: real totals (triangles, draw calls including the shadow pass), FPS, frame / CPU ms.
 - **F4** (dev builds only, `ui/profiler.ts`): triangles and draw calls by category for the camera and
   shadow passes, the 10 heaviest meshes, meshes over 20k triangles, texture memory.
+
+## Shadow cascades (2026-12-06)
+
+Start spot, 10:00 and 15:00, 1600 x 900, RTX 5070, dev build:
+
+| Mode | Shadows | Draw calls | Triangles | FPS |
+|---|---|---|---|---|
+| high | one 2048 box, ±25 m | 306-396 | 655-745k | 239-240 |
+| high | 3 cascades, all casters | 584-715 | 1.54-1.63M | 180-185 |
+| high | 3 cascades, far two big casters only | 468-588 | 1.14-1.20M | 224-237 |
+| ultra | one 4096 box, ±60 m | 371-473 | 888-895k | 236-240 |
+| ultra | 3 x 2048 cascades, far two big casters only | 525-637 | 1.27-1.34M | 210-219 |
+
+Cascades stay on ultra only.
