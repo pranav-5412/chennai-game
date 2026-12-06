@@ -72,7 +72,7 @@ export class Cascades {
 
   /** Each frame after the sky: the cascades take the sun's (or moon's) direction, colour and strength. */
   update(sun: THREE.DirectionalLight) {
-    sun.visible = !this.on; // with cascades on, they are the sun
+    sun.visible = !this.on; // with cascades on, they are the sun (a hidden light drops out of the light count)
     if (!this.on) return;
     this.csm.lightDirection.subVectors(sun.target.position, sun.position).normalize();
     for (const l of this.csm.lights) {
