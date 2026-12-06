@@ -122,3 +122,12 @@ export class QualityManager {
     this.onChange(s);
   }
 }
+
+/**
+ * Scanned surface texture size per quality mode (world/scanned.ts), 0 = the code-drawn textures.
+ * Picked from the mode, not the adaptive settings: swapping texture sets every time auto mode
+ * steps would reload images mid-drive. Auto gets high's size.
+ */
+export function textureSizeFor(mode: QualityMode): 0 | 512 | 1024 | 2048 {
+  return mode === 'low' ? 0 : mode === 'medium' ? 512 : mode === 'ultra' ? 2048 : 1024;
+}
