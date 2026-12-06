@@ -3,7 +3,8 @@ const MAX_DT = 1 / 20;
 /** A bug that throws every frame would flood the console: log the first few only. */
 const MAX_LOGGED = 5;
 
-/** Frames run and frames that threw; read by scripts/smoke.mjs through window.__autoAnna. */
+/** Frames run and frames that threw; read by scripts/smoke.mjs through window.__autoAnna.
+ *  A plain object, so the hook costs one increment per frame. */
 export const loopStats = { frames: 0, errors: 0 };
 
 /**
