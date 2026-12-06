@@ -8,6 +8,7 @@ import { loopStats, startLoop } from './core/loop';
 import { guardBrowserChrome } from './systems/browserChrome';
 import { TownEvents } from './systems/townEvents';
 import { devProfiler, setupQuality } from './systems/qualitySetup';
+import { Headlight } from './systems/headlight';
 import { DEALER, FLEET_LINES, GARAGE_LINES, HOME_LINES, LANDLORD, RENT_LINES, SESHADRI, STORY_LINES, STORY_RIDE_LINES } from './systems/phoneLines';
 import { watchContextLoss } from './core/contextLoss';
 import { createRenderer } from './core/renderer';
@@ -127,7 +128,6 @@ const HALL_ZONE = -800;
 const ROOF_PROBE_TOP = 120;
 const PHYSICS_STEP = 1 / 60; // fixed step: vehicle physics needs it
 const AUTOSAVE_MS = 10_000;
-const HEADLIGHT = { intensity: 40, distance: 38, angle: 0.48, penumbra: 0.55 }; // the vehicle you drive
 /** Shown whenever the vehicle you drive is (nearly) stopped. */
 const DRIVE_KEYS = 'W - Go · S - Brake / reverse · A / D - Turn (or arrow keys) · Space - Stop · F - Get out';
 const HORN_HEARD = 12; // m: pedestrians this close may shout back
@@ -247,13 +247,7 @@ async function main() {
   const flood = createFlood(scene);
   traffic.slowAt = (x, z) => flood.slowAt(x, z);
   const sound = new Sound();
-  // One headlight for whatever you're driving. Always in the scene (switching it off is just
-  // intensity 0), so turning it on never recompiles shaders; no shadows (CLAUDE.md light rule).
-  const headlight = new THREE.SpotLight(0xfff1d0, 0, HEADLIGHT.distance, HEADLIGHT.angle, HEADLIGHT.penumbra, 1.2);
-  headlight.castShadow = false;
-  scene.add(headlight, headlight.target);
-  let lightsOn = false;
-  let wasNight = false;
+  const headlight = new Headlight(scene); // whatever you drive; on by itself at dusk, L toggles
   const energy = new Energy();
   const sleep = new Sleep();
   let recoverFor = 0; // s of walking slowly after a night in hospital
@@ -1736,11 +1730,7 @@ async function main() {
     });
     if (input.wasPressed('KeyM')) sound.setMuted(!sound.muted);
 
-    // Horn (H) and headlights (L; they also come on by themselves at dusk and go off at dawn).
-    const isNight = dayNight.night > 0.5;
-    if (isNight !== wasNight) lightsOn = isNight;
-    wasNight = isNight;
-    if (drivingAny && free && input.wasPressed('KeyL')) lightsOn = !lightsOn; // (L is the legend on the full map)
+    // Horn (H): a pedestrian close by may shout back.
     if (drivingAny && free && input.wasPressed('KeyH')) {
       sound.horn(stolen ? soundKind(stolen.kind) : 'auto');
       let near: (typeof crowd.npcs)[number] | null = null;
@@ -1756,14 +1746,12 @@ async function main() {
       const line = near && Math.random() < 0.5 ? near.scold(HORN_LINES) : null;
       if (near && line) hud.say(near.name, line);
     }
-    const lit = drivingAny && lightsOn;
-    headlight.intensity = lit ? HEADLIGHT.intensity : 0;
-    if (lit) {
-      const g = stolen ? stolen.group : auto.group;
-      const front = stolen ? SPEC[stolen.kind].length / 2 : 1.3;
-      g.localToWorld(headlight.position.set(0, 1.0, front));
-      g.localToWorld(headlight.target.position.set(0, 0, front + 14));
-    }
+    headlight.update(
+      dayNight.night,
+      free && input.wasPressed('KeyL'), // (L is the legend on the full map)
+      drivingAny ? (stolen ? stolen.group : auto.group) : null,
+      stolen ? SPEC[stolen.kind].length / 2 : 1.3,
+    );
 
     // Energy: drains with activity, refills while eating; at zero, health goes.
     const activity: Activity = ride.driving || stolen ? 'drive' : player.speed > 4 ? 'run' : player.speed > 0.3 ? 'walk' : 'idle';
