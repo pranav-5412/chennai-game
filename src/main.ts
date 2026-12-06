@@ -6,6 +6,7 @@ import { loadingManager } from './core/assets';
 import { enablePointerLock, input } from './core/input';
 import { loopStats, startLoop } from './core/loop';
 import { guardBrowserChrome } from './systems/browserChrome';
+import { TownEvents } from './systems/townEvents';
 import { DEALER, FLEET_LINES, GARAGE_LINES, HOME_LINES, LANDLORD, RENT_LINES, SESHADRI, STORY_LINES, STORY_RIDE_LINES } from './systems/phoneLines';
 import { watchContextLoss } from './core/contextLoss';
 import { QualityManager, SHADOW_MAP_SIZES, textureSizeFor } from './core/quality';
@@ -78,7 +79,7 @@ import { createCafes } from './world/cafes';
 import { createBesantNagar } from './world/besant';
 import { createBeachLife } from './world/beachLife';
 import { createChepauk } from './world/chepauk';
-import { CMBT, CMBT_ARRIVALS, KOYAMBEDU_MARKET, MARKET_RUSH, ESTATE, ESTATE_RUSH, RACE_COURSE, STADIUM, TIDEL, TIDEL_RUSH, CINEMA, COLLEGE, COLLEGE_RUSH, PHARMACY, PICKPOCKET_SHARE, PLACE_LINES, SHOW_ENDS, STAND } from './missions/data';
+import { PHARMACY, PICKPOCKET_SHARE, PLACE_LINES, STAND } from './missions/data';
 import { CRASH_DV, FUEL_SPEC, PETROL_PRICE, REPAIR_PRICE, Upkeep } from './vehicles/upkeep';
 import { setPlateKind } from './vehicles/plates';
 import { createTrafficLights } from './world/trafficLights';
@@ -238,15 +239,12 @@ async function main() {
   town.addWindowDepth();
   let lampPatchT = 3;
   patchLampLight(scene); // street-lamp light on every standard material (again later for new ones)
-  let matchWasOn = false;
   eateries.list.push(...places.eateries); // tea stall, fish fry, fair stalls: normal snack menus
   eateries.list.push(...beachfront.eateries);
   eateries.list.push(...halls.eateries); // hotel dining halls (fine dining, sit down)
   eateries.list.push(...cafes.eateries); // aesthetic cafes: E to order
   eateries.list.push(...besant.eateries); // Elliot's Beach snack carts
   eateries.list.push(...beachLife.eateries); // beach stalls + dessert carts (some move)
-  let stageWasOn = false;
-  let raceWasOn = false;
   const upkeep = new Upkeep();
   const signals = createTrafficLights(scene, world);
   traffic.signals = (x, z, dx, dz, look) => signals.ahead(x, z, dx, dz, look);
@@ -555,7 +553,7 @@ async function main() {
     player.pose = null;
     if (ride.phase === 'onFoot') auto.park();
   };
-  let lastShowHour = -1;
+  const townEvents = new TownEvents();
 
   // Supermarket shopping: pick into the basket at the shelves, pay at the counter.
   let basket: FoodItem[] = [];
@@ -1731,64 +1729,8 @@ async function main() {
     const istHour = istTime(dayNight.timeMs).hours;
     beachLife.update(dt, istHour, dayNight.night);
     guindy.update(dt, istHour, vPos);
-    // Races at Guindy: a phone alert when they start, ride orders from the gate when they end.
-    const raceOn = guindy.racing(istHour);
-    if (raceOn && !raceWasOn) phone.notify(PLACE_LINES.raceDay);
-    if (!raceOn && raceWasOn && jobs.phase !== 'off') {
-      jobs.addOrderFrom(RACE_COURSE);
-      jobs.addOrderFrom(RACE_COURSE);
-      jobs.addOrderFrom(RACE_COURSE);
-      phone.notify(PLACE_LINES.raceOver);
-    }
-    raceWasOn = raceOn;
-    const stageOn = beachLife.stageOn(istHour);
-    if (stageOn && !stageWasOn) phone.notify(PLACE_LINES.musicNight);
-    stageWasOn = stageOn;
     chepauk.update(istHour, dayNight.night);
-    const matchOn = chepauk.matchOn(istHour);
-    if (matchOn && !matchWasOn) phone.notify(PLACE_LINES.matchNight);
-    if (!matchOn && matchWasOn && jobs.phase !== 'off') {
-      jobs.addOrderFrom(STADIUM);
-      jobs.addOrderFrom(STADIUM);
-      jobs.addOrderFrom(STADIUM);
-      phone.notify(PLACE_LINES.matchOver);
-    }
-    matchWasOn = matchOn;
-    // A show lets out at the cinema: a couple of ride orders from there.
-    const hour = Math.floor(istTime(dayNight.timeMs).hours);
-    if (hour !== lastShowHour) {
-      if (lastShowHour >= 0 && SHOW_ENDS.includes(hour) && jobs.phase !== 'off') {
-        jobs.addOrderFrom(CINEMA);
-        jobs.addOrderFrom(CINEMA);
-        phone.notify(PLACE_LINES.showOver);
-      }
-      if (lastShowHour >= 0 && TIDEL_RUSH.includes(hour) && jobs.phase !== 'off') {
-        jobs.addOrderFrom(TIDEL);
-        jobs.addOrderFrom(TIDEL);
-        phone.notify(PLACE_LINES.tidelRush);
-      }
-      if (lastShowHour >= 0 && CMBT_ARRIVALS.includes(hour) && jobs.phase !== 'off') {
-        jobs.addOrderFrom(CMBT);
-        jobs.addOrderFrom(CMBT);
-        phone.notify(PLACE_LINES.cmbtArrivals);
-      }
-      if (lastShowHour >= 0 && MARKET_RUSH.includes(hour) && jobs.phase !== 'off') {
-        jobs.addOrderFrom(KOYAMBEDU_MARKET);
-        jobs.addOrderFrom(KOYAMBEDU_MARKET);
-        phone.notify(PLACE_LINES.marketRush);
-      }
-      if (lastShowHour >= 0 && ESTATE_RUSH.includes(hour) && jobs.phase !== 'off') {
-        jobs.addOrderFrom(ESTATE);
-        jobs.addOrderFrom(ESTATE);
-        phone.notify(PLACE_LINES.estateRush);
-      }
-      if (lastShowHour >= 0 && COLLEGE_RUSH.includes(hour) && jobs.phase !== 'off') {
-        jobs.addOrderFrom(COLLEGE);
-        jobs.addOrderFrom(COLLEGE);
-        phone.notify(PLACE_LINES.collegeRush);
-      }
-      lastShowHour = hour;
-    }
+    townEvents.update(istHour, { guindy, beachLife, chepauk, jobs, phone }); // alerts + ride orders by the clock
     player.speedScale = flood.slowAt(player.position.x, player.position.z) * (sleep.tired ? DROWSY_SLOW : 1) * (recoverFor > 0 && downFor <= 0 ? RECOVER_SLOW : 1);
     const wet = flood.depthAt(vPos.x, vPos.z) > 0.05;
     if (wet && !wasWet && vSpeed > 2) sound.splash();
