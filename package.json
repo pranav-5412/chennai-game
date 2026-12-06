@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "check": "node scripts/check.ts",
+    "worklog": "node scripts/worklog-pdf.mjs",
     "models": "node scripts/build-models.mjs"
   },
   "dependencies": {
