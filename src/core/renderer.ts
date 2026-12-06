@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 const CAMERA_FAR = 200;
+/** Ultra far view: just past sky.ts FAR_VIEW_FOG_FAR (280 m), as CAMERA_FAR is just past the normal fog. */
+const FAR_VIEW_FAR = 300;
 
 /** Never render above this device pixel ratio; high-DPI laptops would otherwise render 4x the pixels. */
 const MAX_PIXEL_RATIO = 1.5;
@@ -69,4 +71,12 @@ export function createRenderer() {
  */
 export function setRenderScale(renderer: THREE.WebGLRenderer, scale: number) {
   renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, MAX_PIXEL_RATIO) * scale, SUPERSAMPLE_CAP));
+}
+
+/** Ultra far view on / off: moves the far plane to match the fog (sky.ts setFarView). */
+export function setViewDistance(camera: THREE.PerspectiveCamera, far: boolean) {
+  const f = far ? FAR_VIEW_FAR : CAMERA_FAR;
+  if (camera.far === f) return;
+  camera.far = f;
+  camera.updateProjectionMatrix();
 }
