@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto Anna work log</title>
+<!-- Source of worklog.pdf. Add a new <section> at the top of the entries after each task, then run: npm run worklog -->
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1d1d1f; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; }
+  .sub { color: #666; margin: 0 0 6mm; }
+  section { break-inside: avoid-page; border-top: 2px solid #e0a800; padding-top: 3mm; margin-top: 7mm; }
+  h2 { font-size: 13.5pt; margin: 0 0 1mm; }
+  .meta { color: #666; font-size: 9pt; margin: 0 0 3mm; }
+  ul { margin: 1mm 0 3mm; padding-left: 5mm; }
+  li { margin: 0.8mm 0; }
+  table { border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.5pt; }
+  th, td { border: 1px solid #ccc; padding: 1.2mm 3mm; text-align: left; }
+  th { background: #f4f1e6; }
+  code { font: 9pt Consolas, monospace; background: #f3f3f3; padding: 0 1mm; }
+  .shots { display: flex; gap: 3mm; }
+  .shots figure { margin: 0; flex: 1; }
+  .shots img { width: 100%; border: 1px solid #ccc; }
+  figcaption { font-size: 8.5pt; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Auto Anna: work log</h1>
+<p class="sub">Repository pranav-5412/chennai-game, branch main. Newest work first.</p>
+
+<!-- ENTRIES: newest at the top -->
+
+<section>
+  <h2>4. This work log</h2>
+  <p class="meta">2026-12-06 · pushed</p>
+  <ul>
+    <li>Source page <code>docs/worklog/worklog.html</code>, newest entry on top.</li>
+    <li><code>npm run worklog</code> prints it to <code>docs/worklog/worklog.pdf</code> with headless Chrome or Edge (<code>scripts/worklog-pdf.mjs</code>).</li>
+    <li>Each finished task adds an entry here and the PDF is rebuilt.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. Before/after screenshots</h2>
+  <p class="meta">2026-12-06 · commit 5ddf1b5 · pushed</p>
+  <ul>
+    <li>9 screenshots in <code>docs/shots/</code> (1.2 MB): temple at noon, street at noon, temple at night.</li>
+    <li>Each view exists before the work, after on High and after on Ultra.</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="../shots/after-high-street-noon.jpg"><figcaption>High</figcaption></figure>
+    <figure><img src="../shots/after-ultra-street-noon.jpg"><figcaption>Ultra: wider shadow, cleaner edges</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>2. Ultra graphics preset</h2>
+  <p class="meta">2026-12-06 · 16 commits, 4c040a3 to 599673a · pushed · CI passed</p>
+  <ul>
+    <li>New quality level for desktop graphics cards, picked in the F3 panel. Auto mode never switches to it.</li>
+    <li>Pixel ratio up to 2, so the image is rendered at twice the screen density.</li>
+    <li>Shadow map 4096 px covering ±60 m round the player with soft edges. High covers ±25 m.</li>
+    <li>Ambient occlusion at full resolution with more samples. Edge smoothing (SMAA) on its high setting.</li>
+    <li>Fog ends at 280 m and the camera draws to 300 m. High stops at 170 m and 200 m.</li>
+    <li>When the frame rate drops, Ultra sheds its extras in order and lands exactly on High. A test in <code>scripts/check.ts</code> checks this.</li>
+    <li>The F3 panel remembers the chosen quality per browser.</li>
+    <li>Documented in CLAUDE.md, README.md and docs/audit-2026-12.md.</li>
+  </ul>
+  <table>
+    <tr><th>RTX 5070, 1600 x 900</th><th>High</th><th>Ultra</th></tr>
+    <tr><td>Frames per second, 3 views</td><td>211-239</td><td>184-212</td></tr>
+    <tr><td>Draw calls</td><td>291-324</td><td>346-427</td></tr>
+    <tr><td>Triangles</td><td>589-691k</td><td>715-842k</td></tr>
+  </table>
+  <p>Ultra goes over the laptop budget (300 draw calls, 600k triangles). It was not tested on an Intel Iris Xe laptop.</p>
+</section>
+
+<section>
+  <h2>1. Audit and bug fixes</h2>
+  <p class="meta">2026-12-06 · commit 4715a9a · pushed · CI passed</p>
+  <ul>
+    <li>Full audit of the game written to <code>docs/audit-2026-12.md</code>: test results, 13 weaknesses with fixes, a graphics plan.</li>
+    <li>Memory kept by the game after loading dropped from 964 MB to 426 MB.</li>
+    <li>Building geometry lists are freed after the meshes are made (saves 390 MB).</li>
+    <li>NPC animations are prepared on first use instead of all at load (saves 148 MB).</li>
+    <li>A graphics driver reset now saves the game, shows a notice and reloads. Before, the screen froze black.</li>
+    <li>Saves have a version upgrade path and a backup copy, so a format change no longer wipes progress.</li>
+    <li>The opening cutscene starts on any click. Before, it could hang on a black screen.</li>
+    <li>No autosave while "Click to begin" waits, so a reload no longer skips the opening.</li>
+    <li>A loaded game puts the camera behind the hero, facing the vehicle.</li>
+    <li>Weather stops polling while the tab is hidden.</li>
+    <li>A critical security alert in a build tool (cross-spawn) fixed with <code>npm audit fix</code>.</li>
+    <li>GitHub CI now builds and runs the checks on every push.</li>
+  </ul>
+</section>
+
+</body>
+</html>
