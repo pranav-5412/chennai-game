@@ -35,8 +35,8 @@ const SOURCES: Record<Name, Source> = {
   sedan: { file: 'sedan.glb', body: 'Cube005', size: [4.0, 1.7, 1.46] },
   mpv: { file: 'mpv.glb', body: 'Cube', size: [4.4, 1.74, 1.75] },
   lorry: { file: 'lorry.glb', body: 'Object_12', wheels: ['Object_4', 'Object_6', 'Object_8', 'Object_10'], size: [4.6, 1.65, 2.1], front: 1 },
-  // Traffic autos only (colours are in its texture; wheels cut out by scripts/blender/split_wheels.py): yours, the
-  // fleet's and the stand's stay procedural (paint jobs, seats tuned to the driving pose).
+  // Traffic autos and yours (colours are in its texture; wheels cut out by scripts/blender/split_wheels.py; your
+  // paint jobs recolour its yellow panels: paintableYellow). The fleet's and the stand's stay procedural (company green).
   // Chennai green-and-yellow auto (bhagathartworks), scaled 1.06x to the game's auto length; the headlamp sits
   // on the front panel ~0.2 m behind the nose, so its lamp and the plates get their own z.
   auto: {
