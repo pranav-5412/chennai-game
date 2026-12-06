@@ -1,17 +1,20 @@
 import { defineConfig } from 'vite';
+import wasm from 'vite-plugin-wasm';
 
 export default defineConfig({
+  // Rapier ships its physics as a .wasm file: the plugin serves it as its own asset, so the browser
+  // streams and compiles it in parallel with the JS (the compat build inlined it as base64 JS).
+  plugins: [wasm()],
   build: {
-    // Rapier's compat build inlines its wasm as base64: ~4.3 MB raw / ~1.7 MB gzip, by design.
-    // ponytail: switch to @dimforge/rapier3d + a wasm loader plugin if download size starts to matter.
-    chunkSizeWarningLimit: 4500,
+    // The game code (~1 MB) and three (~0.7 MB) are single chunks by design: split vendor caching above.
+    chunkSizeWarningLimit: 1000,
     rolldownOptions: {
       output: {
         // Separate vendor chunks: game-code deploys don't invalidate the cached engine files.
         codeSplitting: {
           groups: [
             { name: 'rapier', test: /@dimforge/ },
-            { name: 'three', test: /node_modules[\\/]three/ },
+            { name: 'three', test: /node_modules[\/]three/ },
           ],
         },
       },

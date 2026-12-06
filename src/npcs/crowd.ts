@@ -1,4 +1,4 @@
-import type RAPIER from '@dimforge/rapier3d-compat';
+import type RAPIER from '@dimforge/rapier3d';
 import * as THREE from 'three';
 import type { CharacterAsset, NpcModelId } from '../characters/catalog';
 import { RIVER, ROAD_HALF, SETBACK, SIDEWALK_HEIGHT, block, blocks } from '../world/layout';

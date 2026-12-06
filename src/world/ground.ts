@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import RAPIER from '@dimforge/rapier3d';
 import * as THREE from 'three';
 import { GeoBuilder } from './geo';
 import { BEACH_ROAD, BEACH_X, BOUNDS, RIVER, X_LINES, Z_LINES, SIDEWALK_WIDTH, SIDEWALK_HEIGHT, roadHalf, roadSpans, roads, waterRects, type RoadLine } from './layout';

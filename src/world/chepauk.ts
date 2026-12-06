@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import RAPIER from '@dimforge/rapier3d';
 import * as THREE from 'three';
 import { createKit, frame, type SignDef } from './kit';
 import { CHEPAUK_LOT, PRESIDENCY_LOT } from './layout';

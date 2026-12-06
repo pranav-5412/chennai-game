@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import RAPIER from '@dimforge/rapier3d';
 import * as THREE from 'three';
 import { loadCharacters } from './characters/catalog';
 import { loadImportedVehicles } from './vehicles/imported';
@@ -205,7 +205,8 @@ const HIT_STOP_SCALE = 0.05; // how slow the world runs during it
 
 async function main() {
   loadingManager.onProgress = (_url, loaded, total) => loadingScreen.progress(loaded / total);
-  const [, characters] = await Promise.all([RAPIER.init(), loadCharacters(), loadImportedVehicles()]);
+  // Rapier needs no init: its wasm is fetched and compiled while the module graph loads (vite-plugin-wasm).
+  const [characters] = await Promise.all([loadCharacters(), loadImportedVehicles()]);
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS_STEP;
   const { renderer, scene, camera } = createRenderer();

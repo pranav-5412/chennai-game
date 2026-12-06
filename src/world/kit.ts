@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import RAPIER from '@dimforge/rapier3d';
 import { addTreeSpot } from './treeSpots';
 import * as THREE from 'three';
 import { GeoBuilder } from './geo';
