@@ -53,3 +53,15 @@ The town (roads, buildings, temple, tank, signboards, lamps, trees) and the auto
 ## Code libraries
 
 three.js (MIT), Rapier (Apache-2.0), Vite (MIT), glTF-Transform (MIT), meshoptimizer (MIT).
+
+## Surface textures
+
+Photo-scanned sets in `public/textures/<set>/` (resized to 2048 / 1024 / 512 px WebP by `npm run textures`; `arm` = AO / roughness / metalness). Poly Haven assets are CC0: credit is not required and is given anyway.
+
+| Asset | Game set | Author | Source | License |
+|---|---|---|---|---|
+| Asphalt 04 | `road` | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/asphalt_04 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Concrete Pavers | `paving` | Amal Kumar | https://polyhaven.com/a/concrete_pavers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Grey Plaster 02 | `plaster` | Rob Tuytel | https://polyhaven.com/a/grey_plaster_02 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Coast Sand 01 | `sand` | Rob Tuytel | https://polyhaven.com/a/coast_sand_01 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Dry Ground 01 | `earth` | Rob Tuytel | https://polyhaven.com/a/dry_ground_01 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
