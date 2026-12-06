@@ -34,9 +34,15 @@ const SOURCES: Record<Name, Source> = {
   sedan: { file: 'sedan.glb', body: 'Cube005', size: [4.0, 1.7, 1.46] },
   mpv: { file: 'mpv.glb', body: 'Cube', size: [4.4, 1.74, 1.75] },
   lorry: { file: 'lorry.glb', body: 'Object_12', wheels: ['Object_4', 'Object_6', 'Object_8', 'Object_10'], size: [4.6, 1.65, 2.1], front: 1 },
-  // Traffic autos only (wheels are part of the body, colours are in its texture): yours, the
+  // Traffic autos only (colours are in its texture; wheels cut out by scripts/blender/split_wheels.py): yours, the
   // fleet's and the stand's stay procedural (paint jobs, seats tuned to the driving pose).
-  auto: { file: 'auto.glb', body: 'persp5', wheels: [], size: [2.62, 1.42, 1.84], front: 1, lamps: { head: [[0, 1.0]], tail: [[0.55, 0.7], [-0.55, 0.7]] } },
+  // Chennai green-and-yellow auto (bhagathartworks), scaled 1.06x to the game's auto length; the headlamp sits
+  // on the front panel ~0.2 m behind the nose, so its lamp and the plates get their own z.
+  auto: {
+    file: 'auto.glb', body: 'Autorickshaw_Autorickshaw_0', wheels: ['wheel_f', 'wheel_l', 'wheel_r'], size: [2.62, 1.36, 1.74], front: -1,
+    lamps: { head: [[0, 0.8]], tail: [[0.5, 0.62], [-0.5, 0.62]], headZ: 1.14, tailZ: -1.27 },
+    plate: { front: [0.5, 1.2], back: [0.45, -1.28], width: 0.32 },
+  },
   // Old geared scooter, half the traffic scooters (wheels and lamps are in its texture). Real model is ~1.17x
   // oversize: 1.8 m puts its seat top at 0.85 m; shifted back so the seat is under scooter RIDER_POSE's hips.
   scooter: { file: 'scooter.glb', body: 'Object_4', wheels: [], size: [1.8, 0.73, 1.36], front: 1, shiftZ: -0.19, plate: { front: [0.55, 0.62], back: [0.62, -1.1], width: 0.24 } },
