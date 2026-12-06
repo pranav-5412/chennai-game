@@ -2,7 +2,7 @@ import RAPIER from '@dimforge/rapier3d';
 import * as THREE from 'three';
 import { loadCharacters } from './characters/catalog';
 import { loadImportedVehicles } from './vehicles/imported';
-import { loadingManager } from './core/assets';
+import { loadingManager, useTextureSupport } from './core/assets';
 import { enablePointerLock, input } from './core/input';
 import { loopStats, startLoop } from './core/loop';
 import { guardBrowserChrome } from './systems/browserChrome';
@@ -147,10 +147,12 @@ async function main() {
   loadingManager.onProgress = (_url, loaded, total) => loadingScreen.progress(loaded / total);
   // Rapier needs no init: its wasm is fetched and compiled while the module graph loads (vite-plugin-wasm),
   // behind the static loading screen in index.html.
+  // The renderer comes first: the model loader asks it which compressed texture formats the GPU takes (KTX2).
+  const { renderer, scene, camera } = createRenderer();
+  useTextureSupport(renderer);
   const [characters] = await Promise.all([loadCharacters(), loadImportedVehicles()]);
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS_STEP;
-  const { renderer, scene, camera } = createRenderer();
   guardBrowserChrome(); // no page zoom, fullscreen on the button / F2
   // Image-based light + reflections from a sky dome that follows the time of day and weather
   // (world/skyDome.ts EnvBaker: re-baked at most every 10 s, only when the sky changed).
