@@ -272,6 +272,7 @@ src/
     hospital.ts        Isabel Hospital (layout.HOSPITAL_LOT): respawn spot after fainting / being shot
     props.ts           instanced street lamps (+ light pools), trees, street-name sign posts; colliders
     sky.ts             DayNight: sky shader, sun/moon light, hemisphere ambient, fog, `night` factor
+    cascades.ts        ultra: 3 cascaded shadow maps (three CSM chunks installed globally, splits baked in, on when 3 shadow lights exist); markCaster puts big static meshes on CASTER_LAYER
     solar.ts           IST clock + sun direction over Chennai (pure math)
     weather.ts         Open-Meteo live weather (temp, rain, cloud) + rain streaks; R = test override
   systems/             blocks taken out of main.ts (one concept each)    phoneLines.ts      story / fleet / rent / garage / home phone messages (Tanglish data)    browserChrome.ts   no accidental page zoom; fullscreen on the button / F2    townEvents.ts      race / match / music-stage alerts and hourly crowd ride orders (cinema, Tidel, CMBT, market, estate, college)    qualitySetup.ts    QualityManager + PostFx + F3 panel wiring; dev F4 profiler    headlight.ts       the one SpotLight for the vehicle you drive (dusk / dawn, L)
