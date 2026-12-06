@@ -16,7 +16,7 @@ jobs:
       - run: npm ci
       - run: npm run build # tsc + vite build
       - run: npm run check
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium # the browser plus its system libraries
       - run: npm run smoke # software WebGL (SwiftShader): slow load, any error fails it
         timeout-minutes: 10
       - uses: actions/upload-artifact@v4
