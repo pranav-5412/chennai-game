@@ -27,6 +27,7 @@ Every third-party asset shipped in `public/models/`. Add a row here whenever you
 ## Vehicles
 
 Downloaded from Sketchfab under CC BY 4.0 (attribution required). Converted at load by `src/vehicles/imported.ts` (one car picked out of each file, rescaled, recoloured, TN plates added); textures resized to 512 px WebP and Meshopt-compressed with glTF-Transform. No maker badges are used.
+Changes made to the CC BY models: the auto's and the bus's wheels were cut into separate meshes in Blender (`scripts/blender/split_wheels.py`); the bus was decimated from 50k to 14k triangles and its 78 materials baked into one texture (`scripts/blender/bake_atlas.py`).
 
 | Asset | Game file | Author | Source | License |
 |---|---|---|---|---|
