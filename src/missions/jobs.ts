@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Animator } from '../characters/animator';
 import { CHARACTER_HEIGHT, NPC_MODELS, type CharacterAsset, type NpcModelId } from '../characters/catalog';
-import { AutoRickshaw, BENCH } from '../vehicles/auto';
+import { AutoRickshaw } from '../vehicles/auto';
 import { SIDEWALK_HEIGHT } from '../world/layout';
 import {
   HOSPITAL, ORDER_WEIGHTS, PAID_LINES, PARCEL_COLD, PARCEL_FROM, PARCEL_HOT, PASSENGER_NAMES, PAY, PICKUP_LINES, RIDE_LINES, STOPS,
@@ -157,7 +157,7 @@ export class TaxiJobs {
     this.scene = scene;
     this.assets = assets;
     this.auto = auto;
-    this.carrier = { group: auto.group, speed: () => auto.speed, bench: BENCH, door: 1.05, parcelAt: new THREE.Vector3(0, BENCH.y - 0.25, BENCH.z), parcelOnly: false, name: 'auto' };
+    this.carrier = { group: auto.group, speed: () => auto.speed, bench: auto.fit.bench, door: 1.05, parcelAt: new THREE.Vector3(0, auto.fit.bench.y - 0.25, auto.fit.bench.z), parcelOnly: false, name: 'auto' };
     this.pickupMarker = new Marker(scene, 0xffd21f);
     this.dropMarker = new Marker(scene, 0x35e06b);
     // Marigold garland across the front of the auto (wedding rides).
@@ -166,7 +166,8 @@ export class TaxiJobs {
     const m = new THREE.Matrix4();
     for (let i = 0; i < N; i++) {
       const t = i / (N - 1) * 2 - 1; // -1..1 across
-      m.setPosition(t * 0.62, 1.62 - 0.32 * (1 - t * t), 1.3);
+      const gf = auto.fit.garland;
+      m.setPosition(t * gf.halfWidth, gf.top - 0.32 * (1 - t * t), gf.z);
       this.garland.setMatrixAt(i, m);
       this.garland.setColorAt(i, new THREE.Color(i % 3 === 2 ? 0xffd54f : 0xff8f00));
     }
