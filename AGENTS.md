@@ -182,7 +182,7 @@ Current sources: Mixamo files from mixamo.com (login required). Quaternius packs
 - Characters: hero < 15k tris, NPC < 8k tris, 1 draw call per material. Animate only within `ACTIVE_RADIUS` (40 m).
 - **Instancing** (`InstancedMesh`) for anything repeated: buildings, trees, lamp posts, NPCs, vehicles of the same model.
 - Merge static geometry that shares a material (`mergeGeometries`), like the roads and the auto.
-- **Compressed textures** only: KTX2/Basis (`KTX2Loader`), meshes Draco/meshopt-compressed glTF. No raw PNG/JPG textures larger than 512 px.
+- **Compressed textures** only: KTX2/Basis (`KTX2Loader`), meshes Draco/meshopt-compressed glTF. No raw PNG/JPG textures larger than 512 px. Model textures are KTX2 (npm run ktx2).
 - **Baked lighting** later (lightmaps / vertex AO for the town). Keep the one real-time directional light; the shadow box follows the player (±25 m). Ultra swaps it for 3 cascades (world/cascades.ts). No extra shadow-casting lights.
 - Pixel ratio capped at 1.5. Adaptive quality steps down **render resolution → shadows → effects**; any new expensive effect (post-processing, particles, reflections) must hang off the `effects` flag or a new quality step.
 - Allocate nothing per frame in hot paths: reuse `Vector3`s as class fields or module scratch consts; indexed loops, no closures made per person / vehicle; skip Rapier vector calls when nothing moved.
