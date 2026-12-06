@@ -11,6 +11,7 @@
     "typecheck": "tsc",
     "check": "node scripts/check.ts",
     "worklog": "node scripts/worklog-pdf.mjs",
+    "textures": "node scripts/build-textures.mjs",
     "models": "node scripts/build-models.mjs"
   },
   "dependencies": {
