@@ -61,6 +61,7 @@ Deploy `dist/` to any static host. On Cloudflare Pages: build command `npm run b
 - `npm run textures` downloads and packs the photo-scanned ground and wall textures.
 - `npm run vehicles` packs downloaded Sketchfab vehicles from `assets-source/vehicles/`.
 - `npm run ktx2` re-encodes the model textures as KTX2 (run it after `models` or `vehicles`).
+- `npm run hdri` downloads and packs the photographed sky (HDRI) images.
   Wheels baked into a body mesh are cut out first with `scripts/blender/split_wheels.py` (usage in its header).
   Models with dozens of materials are baked to one atlas with `scripts/blender/bake_atlas.py` first.
 - `npm run models` rebuilds the character models in `public/models/` from raw files in `assets-source/` (needs Blender). See CLAUDE.md, "Asset pipeline".
