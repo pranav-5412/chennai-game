@@ -56,3 +56,10 @@ traffic and time; buildings are ~51k tris / 32 calls of that. The heavy parts ar
 and NPC bodies (~10k tris each since the new human models). Worth a perf pass after the model work.
 
 Each phase: screenshots before / after at the perf-baseline spots, F3 numbers within budget.
+
+## HDRI sky (2026-12-06)
+
+The day sky is now four CC0 Poly Haven pure-sky photos (world/hdriSky.ts) in place of the Preetham
+shader: blended by sun height, turned so each photo's sun glow sits on the real sun, overcast mixed in
+by cloud and rain, paled and hazed into the fog at the horizon for Chennai's humid air. Night keeps the
+procedural dome. Reflections bake the same sky. Draw calls unchanged; 0.8 MB of WebP.
