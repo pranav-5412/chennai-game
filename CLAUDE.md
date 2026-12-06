@@ -316,7 +316,7 @@ Sources live in `assets-source/` (git-ignored; 54 MB hero FBX). `npm run models`
 2. **Clip cleanup**: hero clips keep only bone rotations + Hips translation, so any Mixamo clip fits any Mixamo body.
 3. **gltf-transform**: weld + meshoptimizer simplify (hero, to < 15k tris), merge all skinned parts into one primitive per material (gltf-transform's `join()` skips skinned meshes, so the script does it), flat-colour materials → one palette texture (NPCs = 1 draw call), metallic forced to 0, alpha hair → MASK, textures 1K WebP, Meshopt compression. Prints a size/triangle report and flags models over budget (hero 15k, NPC 8k tris).
 
-KTX2 textures are not used yet: `toktx` (KTX-Software) isn't installed. To switch: `winget install KhronosGroup.KTX-Software`, change `textureCompress` to `toktx`, add `KTX2Loader` in `core/assets.ts`.
+Model textures are KTX2 / Basis: after `npm run models` or `npm run vehicles` (both write WebP), run `npm run ktx2` (scripts/build-ktx2.mjs, npm package ktx2-encoder, no toktx needed): every GLB in public/models (+ vehicles/) re-encoded in place, ETC1S for all slots, already-KTX2 textures skipped. The police body (npc-mx08) stays WebP: chennaiLook.applyPoliceLook reads its pixels on the CPU. core/assets.ts loads them with KTX2Loader (transcoder in public/basis/, detectSupport needs the renderer, so main.ts creates it before the model loads).
 
 ### Add a Mixamo animation to the hero
 1. Mixamo → pick the same character → animation → Download: **FBX Binary, Without Skin, 30 fps**; tick **In Place** if offered.
