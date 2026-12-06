@@ -3,7 +3,8 @@
 
 export type Axis = 'ns' | 'ew'; // ns = traffic moving along z (north-south roads), ew = along x
 export type Light = 'green' | 'amber' | 'red';
-export const SIGNAL = { green: 14, amber: 3, allRed: 1.5 }; // seconds
+/** Phase lengths in seconds; one full cycle is 2 x (green + amber + allRed) = 37 s. */
+export const SIGNAL = { green: 14, amber: 3, allRed: 1.5 };
 
 /**
  * ns green -> ns amber -> all red -> ew green -> ew amber -> all red, repeating.
