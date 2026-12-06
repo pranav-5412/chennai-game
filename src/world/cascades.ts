@@ -7,7 +7,7 @@ export const CASCADES = 3;
 const MAX_FAR = 120;
 /** How far behind each cascade's box its light sits (m): tall buildings just outside still cast in. */
 const LIGHT_MARGIN = 120;
-const LIGHT_FAR = 400;
+const LIGHT_FAR = 400; // shadow camera depth (m): margin + the far cascade box + the tallest tower
 const BIAS = -0.0005;
 const NORMAL_BIAS = 0.03;
 /** Render layer of the big casters, the only things the far cascades draw (layer 0 is everything). */
