@@ -54,6 +54,9 @@ export const SEAT = new THREE.Vector3(0, 0.97, 0.33);
 export const ENTRY_OFFSET = { x: 1.0, z: SEAT.z };
 /** Passenger's hip position on the rear bench (model space). */
 export const BENCH = new THREE.Vector3(0, 1.1, -0.84);
+/** Where things sit on each model: passenger hips, wedding garland (under the roof's front edge), back sticker. */
+interface Fittings { bench: THREE.Vector3; garland: { halfWidth: number; top: number; z: number }; sticker: { y: number; z: number; scale: number } }
+const PROCEDURAL_FIT: Fittings = { bench: BENCH, garland: { halfWidth: 0.62, top: 1.62, z: 1.3 }, sticker: { y: 0.74, z: -1.287, scale: 1 } };
 
 /**
  * Chennai auto rickshaw: detailed procedural model + Rapier raycast-vehicle physics
@@ -71,6 +74,8 @@ export class AutoRickshaw {
   /** Each drawn wheel's resting position (model space), so a model can have its wheels where its body has them. */
   private readonly wheelRest: THREE.Vector3[] = [];
   private sticker: THREE.Mesh | null = null;
+  /** Seat, garland and sticker spots for the model in use. */
+  readonly fit: Fittings;
 
   /** Body colour (paint job at the mechanic). */
   paint(colour: number) {
@@ -97,7 +102,8 @@ export class AutoRickshaw {
       const t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace;
       this.sticker = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.25), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }));
-      this.sticker.position.set(0, 0.74, -1.287);
+      this.sticker.position.set(0, this.fit.sticker.y, this.fit.sticker.z);
+      this.sticker.scale.setScalar(this.fit.sticker.scale);
       this.sticker.rotation.y = Math.PI;
       this.group.add(this.sticker);
     }
@@ -122,6 +128,7 @@ export class AutoRickshaw {
   constructor(scene: THREE.Scene, world: RAPIER.World, position: THREE.Vector3, heading = 0) {
     const { headlight, tail, wheels, paint } = buildAutoModel(this.group, PLATE);
     this.applyPaint = (c) => paint.color.setHex(c);
+    this.fit = PROCEDURAL_FIT;
     this.wheelMeshes.push(...wheels);
     this.wheelRest.push(...WHEELS.map((w) => new THREE.Vector3(w.x, WHEEL_RADIUS, w.z)));
     this.headlight = headlight;
