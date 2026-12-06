@@ -12,6 +12,12 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
 const VEHICLES = [
+  // Chennai green-and-yellow auto (bhagathartworks): traffic autos. Its metalness map is 255 everywhere
+  // (it renders as bare metal, near black): metal: 0 turns that off and keeps the roughness.
+  // Blender's export turns its material to BLEND (the texture has an alpha channel): opaque: true puts back the original OPAQUE.
+  // keepNamed: the join step leaves named meshes (the wheels) as their own meshes so they can spin.
+  // split.glb = scene.gltf with the wheels cut into wheel_f / wheel_l / wheel_r by scripts/blender/split_wheels.py.
+  { dir: 'sf-auto', src: 'split.glb', out: 'auto', maxTris: 9000, texture: 1024, metal: 0, opaque: true, keepNamed: true },
   // Old geared scooter (Nadia Ribitis): traffic scooters. 'Socle' is its display stand.
   { dir: 'sf-scooter', out: 'scooter', maxTris: 4000, texture: 1024, drop: /^Socle$/ },
 ];
