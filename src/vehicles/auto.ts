@@ -67,6 +67,8 @@ export class AutoRickshaw {
   private readonly wheelMeshes: THREE.Object3D[] = [];
   private readonly headlight: THREE.MeshStandardMaterial;
   private readonly paintMat: THREE.MeshStandardMaterial;
+  /** Each drawn wheel's resting position (model space), so a model can have its wheels where its body has them. */
+  private readonly wheelRest: THREE.Vector3[] = [];
   private sticker: THREE.Mesh | null = null;
 
   /** Body colour (paint job at the mechanic). */
@@ -120,6 +122,7 @@ export class AutoRickshaw {
     const { headlight, tail, wheels, paint } = buildAutoModel(this.group);
     this.paintMat = paint;
     this.wheelMeshes.push(...wheels);
+    this.wheelRest.push(...WHEELS.map((w) => new THREE.Vector3(w.x, WHEEL_RADIUS, w.z)));
     this.headlight = headlight;
     this.tail = tail;
     this.group.position.copy(position);
@@ -280,7 +283,8 @@ export class AutoRickshaw {
     WHEELS.forEach((w, i) => {
       const mesh = this.wheelMeshes[i];
       const len = this.vehicle.wheelSuspensionLength(i) ?? SUSPENSION_REST;
-      mesh.position.set(w.x, WHEEL_RADIUS + SUSPENSION_REST - SAG - len, w.z);
+      const rest = this.wheelRest[i];
+      mesh.position.set(rest.x, rest.y + SUSPENSION_REST - SAG - len, rest.z);
       mesh.rotation.set(this.vehicle.wheelRotation(i) ?? 0, w.steer ? (this.vehicle.wheelSteering(i) ?? 0) : 0, 0, 'YXZ');
     });
     this.headlight.emissiveIntensity = this.handbrake ? night * 0.3 : 0.5 + night * 2.5;
