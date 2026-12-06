@@ -190,7 +190,8 @@ async function main() {
   const economy = new Economy();
   const temple = createTemple(scene, world);
   const dayNight = new DayNight(scene);
-  const cascades = new Cascades(scene, camera); // before any shader compiles: it installs the shadow chunks
+  // Before any shader compiles: it installs the shadow chunks every lit material is built with.
+  const cascades = new Cascades(scene, camera);
   tagNew('sky');
   const crowd = new Crowd(scene, world, characters.npcs);
   tagNew('npcs');
