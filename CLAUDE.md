@@ -326,7 +326,7 @@ Budgets (typical views, measured with F3 at quality **high**, numbers include th
 - Physics runs at a fixed 60 Hz (`PHYSICS_STEP` in main.ts); per-frame input is read once, movement happens per step. Anything driven by physics must `capture()` after each step and draw with `sync(alpha)` (interpolated), or it will stutter on 120/144 Hz screens.
 - **Compressed textures** only: KTX2/Basis (`KTX2Loader`), meshes Draco/meshopt-compressed glTF. No raw PNG/JPG textures larger than 512 px. Texture memory is ~300 MB (F4): watch it on integrated GPUs.
 - **Baked lighting** later (lightmaps / vertex AO for the town). Keep the one real-time directional light; the shadow box follows the player (±25 m). No extra shadow-casting lights; small props don't cast shadows.
-- Pixel ratio capped at 1.5. Adaptive quality steps down **AO → render resolution → shadows → post (bloom) → effects**; any new expensive effect (post-processing, particles, reflections) must hang off the `effects` flag or a new quality step.
+- Pixel ratio capped at 1.5 (ultra: 2, chosen by hand only). Adaptive quality steps down **AO → render resolution → shadows → post (bloom) → effects**; any new expensive effect (post-processing, particles, reflections) must hang off the `effects` flag or a new quality step.
 - Allocate nothing per frame in hot paths: reuse `Vector3`s etc. as class fields.
 - Rapier compat chunk is ~4.3 MB raw / ~1.7 MB gzip. If load time matters, move to `@dimforge/rapier3d` + a wasm plugin.
 
