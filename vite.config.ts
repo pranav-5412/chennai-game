@@ -4,6 +4,7 @@ import wasm from 'vite-plugin-wasm';
 export default defineConfig({
   // Rapier ships its physics as a .wasm file: the plugin serves it as its own asset, so the browser
   // streams and compiles it in parallel with the JS (the compat build inlined it as base64 JS).
+  // Vite 8 builds for browsers with top-level await, so vite-plugin-top-level-await is not needed.
   plugins: [wasm()],
   build: {
     // The game code (~1 MB) and three (~0.7 MB) are single chunks by design: split vendor caching above.
