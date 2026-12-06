@@ -41,7 +41,7 @@ const SOURCES: Record<Name, Source> = {
   // on the front panel ~0.2 m behind the nose, so its lamp and the plates get their own z.
   auto: {
     file: 'auto.glb', body: 'Autorickshaw_Autorickshaw_0', wheels: ['wheel_f', 'wheel_l', 'wheel_r'], size: [2.62, 1.36, 1.74], front: -1,
-    lamps: { head: [[0, 0.8]], tail: [[0.5, 0.62], [-0.5, 0.62]], headZ: 1.14, tailZ: -1.27 },
+    lamps: { head: [[0, 0.8]], tail: [[0.42, 0.7], [-0.42, 0.7]], headZ: 1.14, tailZ: -1.27 },
     plate: { front: [0.5, 1.2], back: [0.45, -1.28], width: 0.32 },
   },
   // Plain cream-and-navy coach (Parth), some traffic buses: baked to one atlas by scripts/blender/bake_atlas.py.
