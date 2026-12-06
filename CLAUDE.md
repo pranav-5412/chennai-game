@@ -273,6 +273,7 @@ src/
     sky.ts             DayNight: sky shader, sun/moon light, hemisphere ambient, fog, `night` factor
     solar.ts           IST clock + sun direction over Chennai (pure math)
     weather.ts         Open-Meteo live weather (temp, rain, cloud) + rain streaks; R = test override
+  systems/             blocks taken out of main.ts (one concept each)    phoneLines.ts      story / fleet / rent / garage / home phone messages (Tanglish data)    browserChrome.ts   no accidental page zoom; fullscreen on the button / F2    townEvents.ts      race / match / music-stage alerts and hourly crowd ride orders (cinema, Tidel, CMBT, market, estate, college)    qualitySetup.ts    QualityManager + PostFx + F3 panel wiring; dev F4 profiler    headlight.ts       the one SpotLight for the vehicle you drive (dusk / dawn, L)
   cutscene/
     director.ts        plays a CutScene (data): camera shots, cues, subtitles, letterbox, fades, title, skip, blend back to the game camera
     actor.ts           scripted characters for cutscenes (no physics): walkTo, play, sit (hips pinned), reachTo (IK)
