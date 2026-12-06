@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { depthMaterialByKind } from '../core/depthByKind';
+import { markCaster } from './cascades';
 import { singlePassIfDoubleSided } from '../core/singlePass';
 import { BOUNDS } from './layout';
 
@@ -118,6 +119,7 @@ const one = (m: THREE.Material) => {
 };
 const visit = (o: THREE.Object3D) => {
   depthMaterialByKind(o); // same walk over every object: steady shadow-pass programs
+  markCaster(o); // big static meshes also cast in the far shadow cascades
   const mats = (o as THREE.Mesh).material;
   if (!mats) return;
   if (Array.isArray(mats)) for (const m of mats) one(m);
