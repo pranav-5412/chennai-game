@@ -19,7 +19,7 @@ jobs:
       - run: npx playwright install --with-deps chromium # the browser plus its system libraries
       - run: npm run smoke # software WebGL (SwiftShader): slow load, any error fails it
         timeout-minutes: 10
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4 # the last frame, to see what a failing run showed
         if: always()
         with:
           name: smoke-screenshot
