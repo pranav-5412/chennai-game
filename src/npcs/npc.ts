@@ -67,7 +67,8 @@ export class Npc {
   private readonly animator: Animator;
   private readonly body: RAPIER.RigidBody;
   private readonly colliderLift: number;
-  /** Where the collider was last sent: Rapier allocates per call, so standing people skip it. */
+  /** Where the collider was last sent: Rapier allocates per call, so standing people skip it.
+   *  Teleports (setTranslation) leave it stale; the next move then sends, which is what we want. */
   private readonly sentAt = new THREE.Vector3(NaN, NaN, NaN);
   private path: THREE.Vector3[];
   private readonly moveClip: 'walk' | 'run';
