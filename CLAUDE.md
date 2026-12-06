@@ -241,7 +241,8 @@ src/
     mandaveli.ts       Mandaveli: MTC depot (walls, shed, parked buses), canal + MRTS viaduct + station + moving train
     posters.ts         rooftop hoardings: three code-drawn poster designs, instanced, lit at night
     santhome.ts        Santhome: basilica, beach (sand trimesh collider), animated sea, lighthouse + beam, boats, carts, palms, huts
-    trafficLights.ts   signals at the Mada St junctions: SignalCycle (pure, checked), posts + lamps, ahead() / inJunction()
+    trafficLights.ts   signals at the Mada St junctions: posts + lamps, ahead() / inJunction()
+    signalCycle.ts     SignalCycle (pure, checked): the signal phase timing
     flood.ts           low-road flood zones: level rises in heavy rain, slowAt() / depthAt()
     temple.ts          Kapaleeshwarar temple + tank (gopurams, walls, shrine, mandapams, steps, water)
     geo.ts             GeoBuilder: merge quads/boxes/geometry with vertex colours into one mesh
