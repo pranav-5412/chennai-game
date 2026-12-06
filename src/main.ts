@@ -205,7 +205,8 @@ const HIT_STOP_SCALE = 0.05; // how slow the world runs during it
 
 async function main() {
   loadingManager.onProgress = (_url, loaded, total) => loadingScreen.progress(loaded / total);
-  // Rapier needs no init: its wasm is fetched and compiled while the module graph loads (vite-plugin-wasm).
+  // Rapier needs no init: its wasm is fetched and compiled while the module graph loads (vite-plugin-wasm),
+  // behind the static loading screen in index.html.
   const [characters] = await Promise.all([loadCharacters(), loadImportedVehicles()]);
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS_STEP;
