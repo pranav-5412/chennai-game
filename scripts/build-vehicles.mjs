@@ -37,6 +37,7 @@ for (const v of VEHICLES) {
     }
   }
   if (v.metal !== undefined) for (const m of doc.getRoot().listMaterials()) m.setMetallicFactor(v.metal);
+  if (v.opaque) for (const m of doc.getRoot().listMaterials()) m.setAlphaMode('OPAQUE');
   const before = trisOf(doc);
   await doc.transform(
     prune(),
