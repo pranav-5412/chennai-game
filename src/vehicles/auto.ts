@@ -44,6 +44,7 @@ const WHEELS = [
   { x: -0.6, z: -0.8, steer: false, drive: true },
 ];
 const WHEELBASE = WHEELS[0].z - WHEELS[1].z;
+const PLATE = 'TN 09 AK 4521';
 /**
  * Driver's hip position (model space) while seated. Measured against the Mixamo "Driving" pose:
  * hands land 0.23 m above / 0.27 m ahead of the hips (on the handlebar), feet 0.5 m below (on the floor).
@@ -119,7 +120,7 @@ export class AutoRickshaw {
   private readonly fwd = new THREE.Vector3();
 
   constructor(scene: THREE.Scene, world: RAPIER.World, position: THREE.Vector3, heading = 0) {
-    const { headlight, tail, wheels, paint } = buildAutoModel(this.group);
+    const { headlight, tail, wheels, paint } = buildAutoModel(this.group, PLATE);
     this.paintMat = paint;
     this.wheelMeshes.push(...wheels);
     this.wheelRest.push(...WHEELS.map((w) => new THREE.Vector3(w.x, WHEEL_RADIUS, w.z)));
