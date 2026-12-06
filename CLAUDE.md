@@ -243,6 +243,7 @@ src/
     temple.ts          Kapaleeshwarar temple + tank (gopurams, walls, shrine, mandapams, steps, water)
     geo.ts             GeoBuilder: merge quads/boxes/geometry with vertex colours into one mesh
     textures.ts        canvas textures: facade/shop tiles (+ night emissive), signs, asphalt, curbs
+    scanned.ts         photo-scanned ground / wall textures by quality size (public/textures, swapped in when loaded)
     ground.ts          ground, roads, markings, raised sidewalks + curbs (+ colliders), edge walls
     buildings.ts       rows of attached shop-houses: 4 merged draw calls, cuboid colliders, setNight()
     policeStation.ts   Mylapore Police Station (lot reserved in layout.POLICE_LOT)
