@@ -3,6 +3,7 @@
 // 1. Mixamo FBX -> GLB with Blender (scripts/blender/mixamo_to_glb.py): bone prefix strip, root motion removal.
 // 2. gltf-transform: simplify heavy meshes, fix materials, merge draw calls, 1K WebP textures, Meshopt compression.
 // 3. Prints a size/triangle report. Edit HERO / NPCS below to add characters.
+// 4. Then run npm run ktx2: WebP textures -> KTX2 (the police body npc-mx08 stays WebP).
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
