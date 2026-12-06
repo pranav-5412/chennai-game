@@ -107,6 +107,7 @@ function prepare(root: THREE.Object3D, src: Source): Template {
   const head = body.find((m) => HEAD_MAT.test(matName(m)));
   const headC = head ? centreOf([head]) : null;
   const mid = wheelC.length ? wheelC.reduce((a, c) => a.add(c), new THREE.Vector3()).multiplyScalar(1 / wheelC.length) : bodyC.clone();
+  // A three-wheeler with no headlight material keeps this: its rectangle test below needs 4 wheels.
   let axis = new THREE.Vector3(0, 0, src.front ?? 1);
   if (headC) {
     const byHead = [...wheelC].sort((a, b) => a.distanceTo(headC) - b.distanceTo(headC));
