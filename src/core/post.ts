@@ -8,6 +8,8 @@ import { GRADE_GLSL } from './renderer';
  * materials). Level 1: bloom + colour grade + vignette + SMAA, merged into ONE full-screen pass.
  * Level 2 adds ambient occlusion (N8AO, half resolution): soft contact shadows in every corner,
  * under eaves, round feet and wheels, which the town's flat lighting lacks most.
+ * Level 3 (ultra): the same AO at full resolution with more samples (crisper creases, no half-res
+ * halos round thin things) and the sharpest SMAA preset.
  * None of it re-renders the scene, so the CPU-bound draw-call budget is untouched; it is GPU only.
  */
 const BLOOM_INTENSITY = 0.75;
@@ -48,6 +50,7 @@ export class PostFx {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly dof: DepthOfFieldEffect;
   private readonly dofPass: EffectPass;
+  private readonly smaa: SMAAEffect;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     this.renderer = renderer;
@@ -82,13 +85,19 @@ export class PostFx {
     this.dofPass.enabled = false;
     this.composer.addPass(this.dofPass);
     const vignette = new VignetteEffect({ offset: 0.32, darkness: VIGNETTE_DARKNESS });
-    const smaa = new SMAAEffect({ preset: SMAAPreset.MEDIUM });
-    this.composer.addPass(new EffectPass(camera, smaa, this.bloom, this.grade, vignette));
+    this.smaa = new SMAAEffect({ preset: SMAAPreset.MEDIUM });
+    this.composer.addPass(new EffectPass(camera, this.smaa, this.bloom, this.grade, vignette));
   }
 
   setLevel(level: number) {
+    const was = this.level;
     this.level = level;
     this.ao.enabled = level >= 2;
+    if ((was === 3) === (level === 3)) return; // only rebuild when crossing in / out of ultra
+    const ultra = level === 3;
+    this.ao.configuration.halfRes = !ultra;
+    this.ao.setQualityMode(ultra ? 'Medium' : 'Performance');
+    this.smaa.applyPreset(ultra ? SMAAPreset.HIGH : SMAAPreset.MEDIUM);
   }
 
   /** Keep this point sharp and blur the rest (cutscenes); null switches depth of field off. */
