@@ -38,7 +38,7 @@ export function devProfiler(
   renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, dayNight: DayNight,
   playerModel: THREE.Object3D, vehicleGroups: () => THREE.Object3D[],
 ) {
-  if (!import.meta.env.DEV) return null;
+  if (!import.meta.env.DEV) return null; // the production build drops the profiler code with this branch
   return new Profiler(renderer, scene, camera, () => dayNight.sun.shadow.camera, (o) => {
     for (let a: THREE.Object3D | null = o; a; a = a.parent) if (a === playerModel) return 'player';
     if ((o as THREE.SkinnedMesh).isSkinnedMesh) return 'npcs';
