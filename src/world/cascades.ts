@@ -8,7 +8,7 @@ const MAX_FAR = 120;
 /** How far behind each cascade's box its light sits (m): tall buildings just outside still cast in. */
 const LIGHT_MARGIN = 120;
 const LIGHT_FAR = 400; // shadow camera depth (m): margin + the far cascade box + the tallest tower
-const BIAS = -0.0005;
+const BIAS = -0.0005; // same as the sun's single box (sky.ts), so acne / peter-panning match
 const NORMAL_BIAS = 0.03;
 /** Render layer of the big casters, the only things the far cascades draw (layer 0 is everything). */
 export const CASTER_LAYER = 1;
