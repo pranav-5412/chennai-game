@@ -265,6 +265,53 @@ export function importedModel(name: Name, group: THREE.Group, colour: number | n
   return { wheels, wheelR: t.wheelR, lights: [head, tail] };
 }
 
+/** Paint jobs: a texel counts as yellow panel when red and green both clearly beat blue (YELLOW_CHROMA of the
+ * brighter one), green is at least YELLOW_GREEN of red (browns and oranges are below) and it isn't dark. */
+const YELLOW_CHROMA: [number, number] = [0.35, 0.5];
+const YELLOW_GREEN: [number, number] = [0.5, 0.6];
+const YELLOW_MIN: [number, number] = [0.18, 0.28]; // brightest channel, linear: keeps the brown floor and seat backs out
+/** The texture's typical panel yellow (linear): a paint keeps each texel's brightness relative to it. */
+const PANEL_YELLOW = new THREE.Color(0.55, 0.42, 0.08);
+const luma = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+
+/**
+ * Paint jobs for a textured imported body (your auto): its material is swapped for a copy whose
+ * yellow panels take the paint colour, scaled by each texel's brightness against PANEL_YELLOW so
+ * dirt and shading stay; the green, the seats and the tyres keep their texture. Returns the
+ * setter (null = keep the texture's own colours), or null if the group has no textured body.
+ */
+export function paintableYellow(group: THREE.Group): ((colour: number | null) => void) | null {
+  const body = group.children.find((o) => o.name === 'other' && ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).map) as THREE.Mesh | undefined;
+  if (!body) return null;
+  const mat = (body.material as THREE.MeshStandardMaterial).clone();
+  const uPaint = { value: new THREE.Vector3() };
+  const uOn = { value: 0 };
+  const f = (n: number) => n.toFixed(3);
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPaint = uPaint;
+    sh.uniforms.uPaintOn = uOn;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uPaint;\nuniform float uPaintOn;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  vec3 t = diffuseColor.rgb;
+  float hi = max(max(t.r, t.g), 1e-3);
+  float panel = smoothstep(${f(YELLOW_CHROMA[0])}, ${f(YELLOW_CHROMA[1])}, (min(t.r, t.g) - t.b) / hi)
+    * smoothstep(${f(YELLOW_GREEN[0])}, ${f(YELLOW_GREEN[1])}, t.g / max(t.r, 1e-3))
+    * smoothstep(${f(YELLOW_MIN[0])}, ${f(YELLOW_MIN[1])}, hi);
+  diffuseColor.rgb = mix(t, uPaint * dot(t, vec3(0.2126, 0.7152, 0.0722)), panel * uPaintOn);
+}`);
+  };
+  mat.customProgramCacheKey = () => 'paintableYellow';
+  body.material = mat;
+  const c = new THREE.Color();
+  const ref = luma(PANEL_YELLOW);
+  return (colour) => {
+    uOn.value = colour === null ? 0 : 1;
+    if (colour !== null) c.setHex(colour), uPaint.value.set(c.r / ref, c.g / ref, c.b / ref);
+  };
+}
+
 /** Roof height of an imported model (for a taxi sign), or null. */
 export function importedRoof(name: Name) {
   return templates.get(name)?.roof ?? null;
