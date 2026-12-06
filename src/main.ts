@@ -7,22 +7,18 @@ import { enablePointerLock, input } from './core/input';
 import { loopStats, startLoop } from './core/loop';
 import { guardBrowserChrome } from './systems/browserChrome';
 import { TownEvents } from './systems/townEvents';
+import { devProfiler, setupQuality } from './systems/qualitySetup';
 import { DEALER, FLEET_LINES, GARAGE_LINES, HOME_LINES, LANDLORD, RENT_LINES, SESHADRI, STORY_LINES, STORY_RIDE_LINES } from './systems/phoneLines';
 import { watchContextLoss } from './core/contextLoss';
-import { QualityManager, SHADOW_MAP_SIZES, textureSizeFor } from './core/quality';
-import { scanned } from './world/scanned';
-import { createRenderer, setRenderScale, setViewDistance } from './core/renderer';
-import { PostFx } from './core/post';
+import { createRenderer } from './core/renderer';
 import { Director } from './cutscene/director';
 import { openingScene } from './cutscene/opening';
-import { Profiler } from './ui/profiler';
 import { chunkStaticMeshes } from './world/chunk';
 import { Crowd } from './npcs/crowd';
 import { Npc } from './npcs/npc';
 import { FollowCamera } from './player/camera';
 import { CAPSULE_LIFT, PlayerController } from './player/controller';
 import { Ride } from './player/ride';
-import { DebugPanel } from './ui/debug';
 import { hud } from './ui/hud';
 import { loadingScreen } from './ui/loading';
 import { AutoRickshaw } from './vehicles/auto';
@@ -897,34 +893,8 @@ async function main() {
     }
   };
 
-  // Quality
-  const quality = new QualityManager();
-  const post = new PostFx(renderer, scene, camera);
-  renderer.info.autoReset = false; // post-processing renders in several calls: count the whole frame
-  addEventListener('resize', () => post.resize());
-  document.addEventListener('fullscreenchange', () => requestAnimationFrame(() => post.resize()));
-  quality.onChange = (s) => {
-    setRenderScale(renderer, s.resScale);
-    post.setLevel(s.post);
-    post.resize();
-    dayNight.setShadowMapSize(SHADOW_MAP_SIZES[s.shadows]);
-    dayNight.setEffects(s.effects);
-    dayNight.setFarView(s.far); // ultra: fog ends further out...
-    setViewDistance(camera, s.far); // ...and the far plane follows it
-    scanned.setSize(textureSizeFor(quality.mode)); // photo-scanned ground and walls, by mode
-  };
-  quality.onChange(quality.settings);
-  const debug = new DebugPanel(quality);
-  // F4 (dev only): triangles / draw calls by category, main + shadow pass.
-  const profiler = import.meta.env.DEV
-    ? new Profiler(renderer, scene, camera, () => dayNight.sun.shadow.camera, (o) => {
-      for (let a: THREE.Object3D | null = o; a; a = a.parent) if (a === player.model) return 'player';
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh) return 'npcs';
-      const groups = new Set<THREE.Object3D>(traffic.vehicles.map((v) => v.group));
-      for (let a: THREE.Object3D | null = o; a; a = a.parent) if (groups.has(a)) return 'vehicles';
-      return null;
-    })
-    : null;
+  const { quality, post, debug } = setupQuality(renderer, scene, camera, dayNight);
+  const profiler = devProfiler(renderer, scene, camera, dayNight, player.model, () => traffic.vehicles.map((v) => v.group));
 
   // Dev-only console handle: inspect state with `game.player.position` etc.
   if (import.meta.env.DEV) Object.assign(window, { game: { post, envBaker, scene, camera, world, player, cam, auto, ride, jobs, phone, economy, weather, traffic, police, wanted, melee, quality, dayNight, crowd, energy, meal, eateries, markets, santhome, signals, flood, sound, upkeep, places, story, rent, quests, sleep, mine, fleet, bag, homes, owned, storyDone, profiler, renderer, save: () => saveNow(), getHealth: () => health, setHealth: (h: number) => (health = h) } });
