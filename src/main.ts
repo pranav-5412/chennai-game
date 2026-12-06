@@ -5,6 +5,7 @@ import { loadImportedVehicles } from './vehicles/imported';
 import { loadingManager } from './core/assets';
 import { enablePointerLock, input } from './core/input';
 import { loopStats, startLoop } from './core/loop';
+import { guardBrowserChrome } from './systems/browserChrome';
 import { DEALER, FLEET_LINES, GARAGE_LINES, HOME_LINES, LANDLORD, RENT_LINES, SESHADRI, STORY_LINES, STORY_RIDE_LINES } from './systems/phoneLines';
 import { watchContextLoss } from './core/contextLoss';
 import { QualityManager, SHADOW_MAP_SIZES, textureSizeFor } from './core/quality';
@@ -152,27 +153,7 @@ async function main() {
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS_STEP;
   const { renderer, scene, camera } = createRenderer();
-  // No accidental page zoom (touchpad pinch = Ctrl+wheel, Ctrl +/-/0): it crops the HUD off the screen edges.
-  window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
-  window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && ['Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'Digit0', 'Numpad0'].includes(e.code)) e.preventDefault(); });
-  for (const ev of ['gesturestart', 'gesturechange']) window.addEventListener(ev, (e) => e.preventDefault()); // Safari pinch
-  // Fullscreen (button beside the minimap, or F2): the whole screen, no browser bars or taskbar over the HUD.
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-  };
-  const fsButton = document.getElementById('fullscreen')!;
-  fsButton.addEventListener('click', (e) => {
-    e.stopPropagation(); // not a "click to play"
-    toggleFullscreen();
-  });
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'F2') {
-      e.preventDefault();
-      toggleFullscreen();
-    }
-  });
-  document.addEventListener('fullscreenchange', () => (fsButton.textContent = document.fullscreenElement ? '🗗' : '⛶'));
+  guardBrowserChrome(); // no page zoom, fullscreen on the button / F2
   // Image-based light + reflections from a sky dome that follows the time of day and weather
   // (world/skyDome.ts EnvBaker: re-baked at most every 10 s, only when the sky changed).
   const envBaker = new EnvBaker(renderer);
