@@ -9,6 +9,7 @@ import { DRAIN, ENERGY_MAX, ENERGY_START, Energy } from '../src/player/energy.ts
 import { BASKET_MAX, MENUS, SHELVES } from '../src/world/food.ts';
 import { SHOP_SIGNS } from '../src/world/textures.ts';
 import { SignalCycle } from '../src/world/signalCycle.ts';
+import { bearingU, pickSkies, skyTurn } from '../src/world/skyPick.ts';
 import { BOUNDS, inWater } from '../src/world/layout.ts';
 import { CRASH_DV, PETROL_PRICE, REPAIR_PRICE, TANK, Upkeep } from '../src/vehicles/upkeep.ts';
 
@@ -436,3 +437,21 @@ console.log('check: traffic density passed');
   assert(parseSave(JSON.stringify({ v: 0 })) === null, 'an old version with no migration step: null');
 }
 console.log('check: save passed');
+
+// --- HDRI sky choice: blend by sun height, turn so the image's sun lands on the real sun's bearing ---
+{
+  const elevs = [4.6, 10, 47.9];
+  const b = { a: -1, b: -1, t: -1 };
+  assert(pickSkies(-5, elevs, b).a === 0 && b.b === 0 && b.t === 0, 'sun below the lowest sky: that sky alone');
+  assert(pickSkies(80, elevs, b).a === 2 && b.b === 2 && b.t === 0, 'sun above the highest sky: that sky alone');
+  pickSkies(28.95, elevs, b);
+  assert(b.a === 1 && b.b === 2 && Math.abs(b.t - 0.5) < 1e-9, 'half way between two skies: even blend');
+  assert(pickSkies(10, elevs, b).a === 0 && Math.abs(b.t - 1) < 1e-9, 'exactly on a sky: all of it');
+  for (const [x, z] of [[1, 0], [0, -1], [-0.6, 0.8], [0.3, 0.2]]) {
+    const turn = skyTurn(0.61, x, z);
+    assert(turn >= 0 && turn < 1, 'turn is 0..1');
+    const u = (bearingU(x, z) + turn) % 1; // what the shader samples for the sun's own direction
+    assert(Math.abs(u - 0.61) < 1e-9, 'turned sky puts its sun on the real sun');
+  }
+}
+console.log('check: sky pick passed');
