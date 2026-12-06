@@ -28,7 +28,7 @@ const trisOf = (doc) => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitiv
 
 for (const v of VEHICLES) {
   if (only && !only.test(v.out)) continue;
-  const src = `${SRC}/${v.dir}/scene.gltf`;
+  const src = `${SRC}/${v.dir}/${v.src ?? 'scene.gltf'}`;
   if (!existsSync(src)) { console.warn(`[vehicles] missing ${src}`); continue; }
   const doc = await io.read(src);
   if (v.drop) {
