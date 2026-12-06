@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 const HEADLIGHT = { intensity: 40, distance: 38, angle: 0.48, penumbra: 0.55 }; // the vehicle you drive
-const LAMP_HEIGHT = 1.0; // m above the vehicle's origin
+const LAMP_HEIGHT = 1.0; // m above the vehicle's origin (headlamp height of an auto; close enough for cars)
 const AIM_AHEAD = 14; // m in front of the nose the beam points at
 
 /**
