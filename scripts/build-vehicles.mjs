@@ -4,7 +4,8 @@
 // Meshopt compression. src/vehicles/imported.ts turns each file into a game vehicle at load.
 // Adding one: unzip the Sketchfab glTF download into assets-source/vehicles/<dir>/, add a row below,
 // run the script, then add a Source in imported.ts (body node name, size, front) and a row in CREDITS.md.
-// Wheels baked into the body: cut them out first with scripts/blender/split_wheels.py and point src at its output.
+// Many materials: bake them to one atlas first with scripts/blender/bake_atlas.py. Wheels baked into the body:
+// cut them out with scripts/blender/split_wheels.py (after the bake), and point src at the last output.
 import { existsSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
