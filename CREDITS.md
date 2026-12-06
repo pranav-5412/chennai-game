@@ -30,7 +30,7 @@ Downloaded from Sketchfab under CC BY 4.0 (attribution required). Converted at l
 
 | Asset | Game file | Author | Source | License |
 |---|---|---|---|---|
-| "Auto Rickshaw" (traffic autos) | `vehicles/auto.glb` | rSquare | https://sketchfab.com/3d-models/auto-rickshaw-44776bcb34e04c1a8b9c18a70376304e | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| "Autorikshaw - Indian Tuk Tuk" (traffic autos; wheels split out in Blender) | `vehicles/auto.glb` | bhagathartworks | https://sketchfab.com/3d-models/autorikshaw-indian-tuk-tuk-5775d012693741008acff9dad410e92d | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Small Hatchback #1" (hatchbacks) | `vehicles/hatch.glb` | Han66st | https://sketchfab.com/3d-models/small-hatchback-1-ca238cea4bd649d096ceffc8ed2fbf0a | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Lowpoly Sedan & Wagon" (sedans) | `vehicles/sedan.glb` | Han66st | https://sketchfab.com/3d-models/lowpoly-sedan-wagon-e11a46478c674b279fe9d299b2125c30 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Lowpoly MPV/SUV" (call taxis) | `vehicles/mpv.glb` | Han66st | https://sketchfab.com/3d-models/lowpoly-mpvsuv-cc118f44b28f4ac8b54ed76fe969a49f | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
