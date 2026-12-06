@@ -429,7 +429,7 @@ export class Crowd {
     }
     // Draw only the nearest MAX_DRAWN (within DRAW_RADIUS); the rest are too far to notice.
     for (let i = 0; i < this.order.length; i++) this.order[i] = i;
-    this.order.sort((a, b) => this.dist[a] - this.dist[b]);
+    this.order.sort((a, b) => this.dist[a] - this.dist[b]); // one comparator closure a frame: cheap next to the loop
     let walkers = 0;
     let posed = 0;
     for (let rank = 0; rank < this.order.length; rank++) {
