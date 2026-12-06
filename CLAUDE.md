@@ -185,6 +185,7 @@ E. Map expansion + Chapter 4.  F. Chapter 5.
 src/
   main.ts              loading, wiring + per-frame order: interactions → input → ride → fixed 60 Hz physics
                        steps (player.step, auto.update, world.step) → syncs → camera → sky/night → NPCs → render
+                       (self-contained blocks live in systems/: new ones go there, not into main.ts)
   core/
     renderer.ts        WebGLRenderer, scene, camera, resize, render scale (pixel ratio cap 1.5)
     loop.ts            rAF loop, clamped dt
