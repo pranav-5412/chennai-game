@@ -34,6 +34,8 @@ const FALL_AFTER = 0.15; // s airborne (without jumping) before the fall pose ki
 const HARD_LANDING = 0.7; // s in the air before landing becomes a crouch (Jumping Down's landing)
 const FALL_LAND_AT = 1.6; // s into the Jumping Down clip where the feet hit the ground
 const LAND_TIME = 0.7; // s the landing crouch roots you to the spot
+/** Scratch target for the per-step kinematic move (no object per physics step). */
+const STEP_TO = new THREE.Vector3();
 
 /**
  * Third-person walker: Rapier kinematic capsule (invisible collider) + KinematicCharacterController
@@ -269,7 +271,7 @@ export class PlayerController {
     if (desiredY > 0 && move.y < desiredY * 0.5) this.vel.y = 0; // bumped head
 
     const t = this.body.translation();
-    this.body.setNextKinematicTranslation({ x: t.x + move.x, y: t.y + move.y, z: t.z + move.z });
+    this.body.setNextKinematicTranslation(STEP_TO.set(t.x + move.x, t.y + move.y, t.z + move.z));
   }
 
   /** Record the capsule position after each physics step (for interpolation). */
