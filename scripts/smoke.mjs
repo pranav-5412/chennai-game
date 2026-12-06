@@ -10,6 +10,7 @@ import { chromium } from 'playwright';
 const PORT = 4173;
 /** Loading the world under a software GPU (CI has none) takes minutes. */
 const LOAD_TIMEOUT = 300_000;
+/** Play time after the skip: long enough for traffic, crowds and the HUD to tick through their updates. */
 const PLAY_MS = 8000;
 const SKIP_HOLD_MS = 1600; // the opening skips after holding Space 1.1 s
 /** Errors from outside the game: CI has no network for the live weather. */
