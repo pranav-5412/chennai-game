@@ -59,6 +59,9 @@ went from 257 MB as RGBA8 + mips to 64 MB transcoded (BC7 on an RTX 5070). Textu
 3.4 MB -> 5.9 MB, plus the 0.58 MB Basis transcoder. Canvas atlases and scanned WebP sets are not
 compressed (~530 MB estimate on high): KTX2 needs an encoder, and the canvases are drawn at runtime.
 
+HDRI sky (2026-12-06): 4096 x 1069 RGBA8 per photo, no mips (17.5 MB); 1 bound by a clear day, 2 while
+blending, +1 overcast; unused ones freed after 10 s. Draw calls unchanged (the dome replaces Preetham).
+
 ## What changed
 
 1. **Map chunks for big merged meshes** (`world/chunk.ts`, run once after the world is built): any
