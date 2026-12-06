@@ -49,6 +49,7 @@ function smooth(edge0: number, edge1: number, x: number) {
 /**
  * Sky, sun/moon light, ambient and fog, all driven by real Chennai time (IST)
  * plus a debug offset. One directional light; its shadow box follows the player.
+ * On ultra world/cascades.ts hides this light and copies its direction / colour / strength into 3 cascades.
  */
 /** Brightest the sky may get (linear): the sun disc is capped here. */
 const SKY_MAX = 5;
