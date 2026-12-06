@@ -1,6 +1,6 @@
 // Self-check for the pure logic modules. Run: npm run check (Node 22.18+ runs .ts directly).
 import { sunDirection, istClock, istDayNumber, migrateDay } from '../src/world/solar.ts';
-import { PRESETS, stepDown, stepUp, type QualitySettings } from '../src/core/quality.ts';
+import { PRESETS, stepDown, stepUp, textureSizeFor, type QualitySettings } from '../src/core/quality.ts';
 import { STOPS, fare, payment, stopPoint } from '../src/missions/data.ts';
 import { DAILY_DUE, Economy, LOAN_TOTAL, SEIZE_PENALTY } from '../src/missions/economy.ts';
 import { nextTurn, route, routeLength } from '../src/missions/route.ts';
@@ -64,6 +64,9 @@ assert(stepUp(PRESETS.high) === null, 'high is the ceiling');
   assert(steps.join(',') === 'post,far,res,shadows', `ultra step-down order: ${steps}`);
   assert(JSON.stringify(u) === JSON.stringify(PRESETS.high), 'ultra steps down to exactly high');
 }
+// Scanned textures: low keeps the drawn ones, sizes grow with the mode, auto matches high.
+assert(textureSizeFor('low') === 0 && textureSizeFor('medium') === 512, 'low = drawn, medium = 512 px');
+assert(textureSizeFor('auto') === textureSizeFor('high') && textureSizeFor('ultra') === 2048, 'auto = high, ultra = 2048 px');
 
 // --- Fares ---
 assert(fare(0) === 40, 'minimum fare is the base fare');
