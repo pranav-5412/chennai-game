@@ -192,6 +192,8 @@ src/
     save.ts            save game: loadSave / writeSave / clearSave (localStorage for now; swap for Cloudflare D1 here)
     quality.ts         adaptive quality manager + presets (pure logic, no three imports)
     assets.ts          GLTFLoader (+ Meshopt decoder) on a shared LoadingManager
+    singlePass.ts      transparent + DoubleSide materials drawn in one pass (three otherwise flips side + needsUpdate twice per object per frame)
+    depthByKind.ts     one shadow depth material per mesh kind (plain / instanced / batched / skinned): no program switches in the shadow pass
   characters/
     catalog.ts         which model files exist, rig groups, load + fit to 1.7 m (feet at y=0)
     animator.ts        AnimationMixer wrapper: named clips, crossfade, speed, once-then chains
