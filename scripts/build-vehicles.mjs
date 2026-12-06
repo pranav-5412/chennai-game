@@ -19,6 +19,9 @@ const VEHICLES = [
   // keepNamed: the join step leaves named meshes (the wheels) as their own meshes so they can spin.
   // split.glb = scene.gltf with the wheels cut into wheel_f / wheel_l / wheel_r by scripts/blender/split_wheels.py.
   { dir: 'sf-auto', src: 'split.glb', out: 'auto', maxTris: 9000, texture: 1024, metal: 0, opaque: true, keepNamed: true },
+  // Indian coach (Parth): 50k tris / 78 materials baked to 14k tris + one 2048 atlas by scripts/blender/bake_atlas.py,
+  // then wheels cut out by split_wheels.py (split.glb).
+  { dir: 'sf-bus', src: 'split.glb', out: 'bus', maxTris: 15000, texture: 1024, keepNamed: true },
   // Old geared scooter (Nadia Ribitis): traffic scooters. 'Socle' is its display stand.
   { dir: 'sf-scooter', out: 'scooter', maxTris: 4000, texture: 1024, drop: /^Socle$/ },
 ];
