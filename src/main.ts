@@ -6,7 +6,8 @@ import { loadingManager } from './core/assets';
 import { enablePointerLock, input } from './core/input';
 import { startLoop } from './core/loop';
 import { watchContextLoss } from './core/contextLoss';
-import { QualityManager, SHADOW_MAP_SIZES } from './core/quality';
+import { QualityManager, SHADOW_MAP_SIZES, textureSizeFor } from './core/quality';
+import { scanned } from './world/scanned';
 import { createRenderer, setRenderScale, setViewDistance } from './core/renderer';
 import { PostFx } from './core/post';
 import { Director } from './cutscene/director';
@@ -988,6 +989,7 @@ async function main() {
     dayNight.setEffects(s.effects);
     dayNight.setFarView(s.far); // ultra: fog ends further out...
     setViewDistance(camera, s.far); // ...and the far plane follows it
+    scanned.setSize(textureSizeFor(quality.mode)); // photo-scanned ground and walls, by mode
   };
   quality.onChange(quality.settings);
   const debug = new DebugPanel(quality);
