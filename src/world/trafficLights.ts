@@ -4,7 +4,8 @@ import { GeoBuilder } from './geo.ts';
 import { ROAD_HALF, SIDEWALK_HEIGHT } from './layout.ts';
 import { SignalCycle, type Axis, type Light } from './signalCycle.ts';
 
-// The cycle itself lives in signalCycle.ts (pure, checked); re-exported for existing importers.
+// The cycle itself lives in signalCycle.ts (pure, checked); re-exported so traffic.ts, main.ts and the
+// AI keep importing it from here.
 export { SIGNAL, SignalCycle, type Axis, type Light } from './signalCycle.ts';
 
 // ---------------------------------------------------------------------------------------------
