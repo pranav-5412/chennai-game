@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { plasterDetailTexture } from './textures';
 import { addWeathering } from './weathering';
+import { scanned, SET_METRES } from './scanned';
 
 /**
  * Split big merged static meshes into map chunks so whole chunks off screen (or outside the sun's
@@ -23,26 +24,57 @@ const MIN_RADIUS = 90; // m: smaller meshes already cull fine (but may still be 
 /** Surface detail repeats every this many metres. */
 const DETAIL_TILE = 4;
 
+/** Scanned plaster relief on painted walls (normal-map strength; 0 while the drawn tile is used). */
+const PLASTER_NORMAL = 0.7;
+/** Share of the scanned plaster's light / dark blotches kept (the rest is flattened to its mean). */
+const PLASTER_CONTRAST = 0.55;
+/** Shared by every painted material: world/scanned.ts swaps the tile and turns relief on. */
+const detailUniforms = {
+  uDetail: { value: null as THREE.Texture | null },
+  uDetailN: { value: null as THREE.Texture | null },
+  uDetailNS: { value: 0 },
+  uDetailScale: { value: 1 / DETAIL_TILE },
+  uDetailMix: { value: 1 },
+};
+
 /**
  * Plain painted surfaces (flat vertex colour) get plaster detail without UVs or their own texture:
  * one shared greyscale tile, looked up by world position on the plane the face lies in, multiplied
- * over the colour. One texture read per pixel; materials stay shared, so draw calls don't change.
- * Only for static meshes at the origin (position = world position).
+ * over the colour. With the scanned plaster loaded its normal map is applied the same way (tangents
+ * follow the plane's axes). Two texture reads per pixel; materials stay shared, so draw calls don't
+ * change. Only for static meshes at the origin (position = world position).
  */
-function surfaceDetail(m: THREE.MeshStandardMaterial, detail: THREE.Texture) {
+function surfaceDetail(m: THREE.MeshStandardMaterial) {
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uDetail = { value: detail };
+    Object.assign(shader.uniforms, detailUniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vDetailPos;\nvarying vec3 vDetailNrm;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDetailPos = position;\nvDetailNrm = normal;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nvarying vec3 vDetailPos;\nvarying vec3 vDetailNrm;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform sampler2D uDetail;\nuniform sampler2D uDetailN;\nuniform float uDetailNS;\nuniform float uDetailScale;\nuniform float uDetailMix;\nvarying vec3 vDetailPos;\nvarying vec3 vDetailNrm;',
+      )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         vec3 dn = abs(vDetailNrm);
-        vec2 duv = dn.y > 0.5 ? vDetailPos.xz : (dn.x > dn.z ? vDetailPos.zy : vDetailPos.xy);
-        diffuseColor.rgb *= texture2D(uDetail, duv * ${(1 / DETAIL_TILE).toFixed(4)}).rgb * 1.1;`,
+        bool dTop = dn.y > 0.5;
+        bool dSideX = dn.x > dn.z;
+        vec2 duv = (dTop ? vDetailPos.xz : (dSideX ? vDetailPos.zy : vDetailPos.xy)) * uDetailScale;
+        diffuseColor.rgb *= mix(vec3(0.92), texture2D(uDetail, duv).rgb, uDetailMix) * 1.1;`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        if (uDetailNS > 0.0) {
+          vec3 dts = texture2D(uDetailN, duv).xyz * 2.0 - 1.0;
+          dts.xy *= uDetailNS;
+          vec3 dT = dTop ? vec3(1.0, 0.0, 0.0) : (dSideX ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
+          vec3 dB = dTop ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+          vec3 dW = normalize(vDetailNrm) * faceDirection;
+          normal = normalize((viewMatrix * vec4(normalize(dT * dts.x + dB * dts.y + dW * dts.z), 0.0)).xyz);
+        }`,
       );
   };
   m.customProgramCacheKey = () => 'surface-detail';
@@ -155,10 +187,19 @@ export function chunkStaticMeshes(scene: THREE.Scene) {
   }
   for (const m of removed) scene.remove(m);
   // Painted / concrete surfaces only: bare metal stays clean.
-  const detail = plasterDetailTexture();
+  const drawn = plasterDetailTexture();
+  detailUniforms.uDetail.value = drawn;
+  detailUniforms.uDetailN.value = drawn; // unused while uDetailNS is 0
+  scanned.use('plaster', 1, (t) => {
+    detailUniforms.uDetail.value = t?.detail ?? drawn;
+    detailUniforms.uDetailN.value = t?.normal ?? drawn;
+    detailUniforms.uDetailNS.value = t ? PLASTER_NORMAL : 0;
+    detailUniforms.uDetailScale.value = t ? 1 / SET_METRES.plaster : 1 / DETAIL_TILE;
+    detailUniforms.uDetailMix.value = t ? PLASTER_CONTRAST : 1;
+  });
   for (const m of shared.values()) {
     if ((m as THREE.MeshStandardMaterial).metalness >= 0.5) continue;
-    surfaceDetail(m as THREE.MeshStandardMaterial, detail);
+    surfaceDetail(m as THREE.MeshStandardMaterial);
     addWeathering(m as THREE.MeshStandardMaterial);
   }
   console.log(`[perf] ${removed.length} static meshes -> ${made} map-chunk meshes`);
