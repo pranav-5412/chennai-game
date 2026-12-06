@@ -35,6 +35,7 @@ Downloaded from Sketchfab under CC BY 4.0 (attribution required). Converted at l
 | "Lowpoly Sedan & Wagon" (sedans) | `vehicles/sedan.glb` | Han66st | https://sketchfab.com/3d-models/lowpoly-sedan-wagon-e11a46478c674b279fe9d299b2125c30 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Lowpoly MPV/SUV" (call taxis) | `vehicles/mpv.glb` | Han66st | https://sketchfab.com/3d-models/lowpoly-mpvsuv-cc118f44b28f4ac8b54ed76fe969a49f | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Tamilnadu Lorry" (mini trucks) | `vehicles/lorry.glb` | Car Simulator 2-Preview (playmode280513) | https://sketchfab.com/3d-models/tamilnadu-lorry-f14b631d441d41a382a9015c603930b9 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| "Old Scooter" (half the traffic scooters; built by `npm run vehicles`) | `vehicles/scooter.glb` | Nadia Ribitis (ribitis) | https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 All models were converted and optimised by `scripts/build-models.mjs` (simplified, merged draw calls, 1K WebP textures, Meshopt compression). CC0 needs no attribution; Quaternius is credited anyway.
 
