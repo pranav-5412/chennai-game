@@ -54,6 +54,11 @@ Texture memory (GPU estimate, every texture once, with mipmaps): **~300 MB**. No
 brief says not to touch texture quality unless it's a problem); the big ones are the canvas sign /
 shop atlases and the hero's 1K textures. Worth a look if integrated-GPU memory runs short.
 
+KTX2 pass (2026-12-06, scripts/build-ktx2.mjs): the 37 model textures (hero, NPCs, imported vehicles)
+went from 257 MB as RGBA8 + mips to 64 MB transcoded (BC7 on an RTX 5070). Texture bytes in the GLBs
+3.4 MB -> 5.9 MB, plus the 0.58 MB Basis transcoder. Canvas atlases and scanned WebP sets are not
+compressed (~530 MB estimate on high): KTX2 needs an encoder, and the canvases are drawn at runtime.
+
 ## What changed
 
 1. **Map chunks for big merged meshes** (`world/chunk.ts`, run once after the world is built): any
