@@ -192,6 +192,7 @@ async function main() {
   const economy = new Economy();
   const temple = createTemple(scene, world);
   const dayNight = new DayNight(scene);
+  envBaker.setSky(dayNight.hdri); // reflections show the photographed sky by day
   // Before any shader compiles: it installs the shadow chunks every lit material is built with.
   const cascades = new Cascades(scene, camera);
   tagNew('sky');
