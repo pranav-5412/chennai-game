@@ -10,7 +10,7 @@ import { scanned } from '../world/scanned';
 /**
  * Adaptive quality: the manager, the post-processing chain it steps up and down, and the F3 panel.
  * Each quality change sets render scale, post level, shadow map size, effects, view distance and the
- * scanned texture size together.
+ * scanned texture size together. Returns the pieces main.ts wires into the frame loop.
  */
 export function setupQuality(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, dayNight: DayNight) {
   const quality = new QualityManager();
