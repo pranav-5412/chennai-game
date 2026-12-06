@@ -484,6 +484,7 @@ export class Traffic {
     const imported = kind === 'auto' && colour === undefined ? importedModel('auto', group, null, 'commercial') : null; // fleet autos are painted: procedural
     if (imported) {
       wheelMeshes = imported.wheels;
+      wheelR = imported.wheelR; // its wheels spin at their own size
       lights = imported.lights;
     } else if (kind === 'auto' || kind === 'shareauto') {
       // A share auto is the big Ape-style one: the same auto, scaled up.
