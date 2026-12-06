@@ -11,7 +11,7 @@ import type { VehicleModel } from './models';
  * baked into ONE vertex-coloured material (draw calls stay low), paint recoloured per vehicle,
  * TN plates and night lights added. Until (or unless) they load, models.ts builds its own.
  */
-type Name = 'hatch' | 'sedan' | 'mpv' | 'lorry' | 'auto';
+type Name = 'hatch' | 'sedan' | 'mpv' | 'lorry' | 'auto' | 'scooter';
 interface Source {
   file: string;
   /** Body meshes: this node's mesh name and its `_N` primitives. */
@@ -37,6 +37,9 @@ const SOURCES: Record<Name, Source> = {
   // Traffic autos only (wheels are part of the body, colours are in its texture): yours, the
   // fleet's and the stand's stay procedural (paint jobs, seats tuned to the driving pose).
   auto: { file: 'auto.glb', body: 'persp5', wheels: [], size: [2.62, 1.42, 1.84], front: 1, lamps: { head: [[0, 1.0]], tail: [[0.55, 0.7], [-0.55, 0.7]] } },
+  // Old geared scooter, half the traffic scooters (wheels and lamps are in its texture). Real model is ~1.17x
+  // oversize: 1.8 m puts its seat top at 0.85 m; shifted back so the seat is under scooter RIDER_POSE's hips.
+  scooter: { file: 'scooter.glb', body: 'Object_4', wheels: [], size: [1.8, 0.73, 1.36], front: 1, shiftZ: -0.19, plate: { front: [0.55, 0.62], back: [0.62, -1.1], width: 0.24 } },
 };
 const WHEEL_MAT = /tire|tyre|rim|wheel|blackbase|black_matte/i;
 const PAINT_MAT = /paint|^body(\.\d+)?$/i;
