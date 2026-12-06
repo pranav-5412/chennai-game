@@ -296,6 +296,7 @@ assets-source/         raw FBX/glTF sources (git-ignored, see Asset pipeline)
 - `npm run dev` — dev server (http://localhost:5173)
 - `npm run build` — typecheck + production build to `dist/`
 - `npm run typecheck` / `npm run check` — tsc only / logic self-check (Node runs the .ts directly)
+- `npm run smoke` — after `npm run build`: loads `dist/` in Chromium (Playwright), skips the opening, plays 8 s, fails on any page / console / frame error; `CHROME_PATH=` for a local Chrome, `SMOKE_URL=` for a running server
 - `npm run textures` — download (Poly Haven, CC0) and pack the scanned surface textures into `public/textures/`
 - `npm run vehicles` — pack Sketchfab glTF downloads in `assets-source/vehicles/` into `public/models/vehicles/`
 - `npm run worklog` — print `docs/worklog/worklog.html` to `docs/worklog/worklog.pdf`
