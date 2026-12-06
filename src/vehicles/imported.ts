@@ -41,6 +41,7 @@ const SOURCES: Record<Name, Source> = {
   // oversize: 1.8 m puts its seat top at 0.85 m; shifted back so the seat is under scooter RIDER_POSE's hips.
   scooter: { file: 'scooter.glb', body: 'Object_4', wheels: [], size: [1.8, 0.73, 1.36], front: 1, shiftZ: -0.19, plate: { front: [0.55, 0.62], back: [0.62, -1.1], width: 0.24 } },
 };
+// wheels: [] = wheels are part of the body mesh (they don't spin); omitted = found by material name.
 const WHEEL_MAT = /tire|tyre|rim|wheel|blackbase|black_matte/i;
 const PAINT_MAT = /paint|^body(\.\d+)?$/i;
 const GLASS_MAT = /window|glass/i;
