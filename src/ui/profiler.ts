@@ -134,8 +134,14 @@ export class Profiler {
       const ms = (o as THREE.Mesh).material;
       for (const m of Array.isArray(ms) ? ms : ms ? [ms] : []) for (const v of Object.values(m)) if ((v as THREE.Texture)?.isTexture) tex.add(v as THREE.Texture);
     });
+    // Compressed textures (KTX2 models) carry their mip levels: those count at their real byte size.
     let bytes = 0;
     for (const t of tex) {
+      const mips = (t as THREE.CompressedTexture).isCompressedTexture ? (t.mipmaps as { data: ArrayBufferView }[] | undefined) : undefined;
+      if (mips?.length) {
+        for (const m of mips) bytes += m.data.byteLength;
+        continue;
+      }
       const img = t.image as { width?: number; height?: number } | undefined;
       if (img?.width && img.height) bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
     }
