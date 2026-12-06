@@ -13,7 +13,7 @@ const NORMAL_BIAS = 0.03;
 /** Render layer of the big casters, the only things the far cascades draw (layer 0 is everything). */
 export const CASTER_LAYER = 1;
 /** A plain mesh this big (bounding radius, m) casts in the far cascades: buildings and other merged chunks. */
-const CASTER_RADIUS = 6;
+const CASTER_RADIUS = 6; // merged building chunks are 20-90 m across; a parked car is ~2.5
 
 /**
  * Cascaded shadow maps (three's CSM) without touching any material. CSM normally needs
