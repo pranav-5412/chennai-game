@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { istClock, sunDirection } from './solar';
 import { NightSky, type SkyState } from './skyDome';
+import { HdriSky } from './hdriSky';
 
 /** Holding T: game hours that pass per real second. */
 const FAST_FORWARD_HOURS_PER_SEC = 1;
@@ -62,6 +63,8 @@ export class DayNight {
   private readonly hemi = new THREE.HemisphereLight();
   private readonly sky = new Sky();
   private readonly nightSky: NightSky;
+  /** Photographed sky (hdriSky.ts); the Preetham sky shows until it has loaded, or if it fails. */
+  readonly hdri: HdriSky;
   private readonly moonDir = new THREE.Vector3();
   private readonly rainFog = new THREE.Color(); // scratch, every frame
   /** For the reflection baker (skyDome.EnvBaker). */
@@ -101,6 +104,7 @@ export class DayNight {
     u.mieDirectionalG.value = 0.8;
     scene.add(this.sky, this.hemi, this.sun, this.sun.target);
     this.nightSky = new NightSky(scene);
+    this.hdri = new HdriSky(scene);
 
     // Stars: one draw call of points on the upper dome, faded in at night and out under cloud.
     const pts = new Float32Array(STAR_COUNT * 3);
@@ -185,8 +189,10 @@ export class DayNight {
     this.fog.near = FOG_NEAR + nearExtra - HAZE_NEAR * haze * (1 - this.rain) - 30 * this.rain;
     this.fog.far = (this.farView ? FAR_VIEW_FOG_FAR : FOG_FAR) - 90 * this.rain;
 
-    // The Preetham sky goes pitch black after dusk: the night dome (skyDome.ts) fades in over it.
-    this.sky.visible = this.effects && e > -0.1;
+    // The day sky goes dark after dusk: the night dome (skyDome.ts) fades in over it.
+    const showSky = this.effects && e > -0.1;
+    this.hdri.update(dt, showSky, this.sunDir, e, this.sun.color, this.fog.color, this.cloud, this.rain, focus);
+    this.sky.visible = showSky && !this.hdri.ready;
     this.moonDir.copy(this.sunDir).negate(); // the "moon" light shines from opposite the sun
     this.nightSky.update(dt, this.effects ? smooth(0, -0.1, e) : 0, this.fog.color, this.moonDir, this.cloud, focus);
     const st = this.skyState;
@@ -205,6 +211,11 @@ export class DayNight {
   /** Effects off = skip the per-pixel sky/cloud shader; the fog-coloured background shows instead. */
   setEffects(on: boolean) {
     this.effects = on;
+  }
+
+  /** Sky photo size by quality (quality.ts textureSizeFor; hdriSky.ts setDetail). */
+  setSkyDetail(textureSize: number) {
+    this.hdri.setDetail(textureSize);
   }
 
   /** Ultra: fog ends further out (renderer.setViewDistance moves the far plane to match). */
