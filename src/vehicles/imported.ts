@@ -11,7 +11,7 @@ import type { VehicleModel } from './models';
  * baked into ONE vertex-coloured material (draw calls stay low), paint recoloured per vehicle,
  * TN plates and night lights added. Until (or unless) they load, models.ts builds its own.
  */
-type Name = 'hatch' | 'sedan' | 'mpv' | 'lorry' | 'auto' | 'scooter';
+type Name = 'hatch' | 'sedan' | 'mpv' | 'lorry' | 'auto' | 'scooter' | 'bus';
 interface Source {
   file: string;
   /** Body meshes: this node's mesh name and its `_N` primitives. */
@@ -42,6 +42,12 @@ const SOURCES: Record<Name, Source> = {
     file: 'auto.glb', body: 'Autorickshaw_Autorickshaw_0', wheels: ['wheel_f', 'wheel_l', 'wheel_r'], size: [2.62, 1.36, 1.74], front: -1,
     lamps: { head: [[0, 0.8]], tail: [[0.5, 0.62], [-0.5, 0.62]], headZ: 1.14, tailZ: -1.27 },
     plate: { front: [0.5, 1.2], back: [0.45, -1.28], width: 0.32 },
+  },
+  // Plain cream-and-navy coach (Parth), some traffic buses: baked to one atlas by scripts/blender/bake_atlas.py.
+  // Its 12.2 m is fitted to the game bus (10 m, physics size); height 2.75 keeps it from looking stubby.
+  bus: {
+    file: 'bus.glb', body: 'body', wheels: ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'], size: [10, 2.5, 2.75], front: -1,
+    lamps: { head: [[0.85, 0.75], [-0.85, 0.75]], tail: [[1.0, 0.9], [-1.0, 0.9]] },
   },
   // Old geared scooter, half the traffic scooters (wheels and lamps are in its texture). Real model is ~1.17x
   // oversize: 1.8 m puts its seat top at 0.85 m; shifted back so the seat is under scooter RIDER_POSE's hips.
