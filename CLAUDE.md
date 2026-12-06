@@ -306,6 +306,7 @@ assets-source/         raw FBX/glTF sources (git-ignored, see Asset pipeline)
 - `npm run smoke` — after `npm run build`: loads `dist/` in Chromium (Playwright), skips the opening, plays 8 s, fails on any page / console / frame error; `CHROME_PATH=` for a local Chrome, `SMOKE_URL=` for a running server
 - `npm run textures` — download (Poly Haven, CC0) and pack the scanned surface textures into `public/textures/`
 - `npm run vehicles` — pack Sketchfab glTF downloads in `assets-source/vehicles/` into `public/models/vehicles/`
+- `npm run ktx2` — re-encode the model textures in `public/models/` as KTX2 (run after `models` / `vehicles`)
 - `npm run worklog` — print `docs/worklog/worklog.html` to `docs/worklog/worklog.pdf`
 - `npm run models` — rebuild `public/models/` from `assets-source/` (needs Blender 4.4+; set `BLENDER=path` if not at the default Windows path or on PATH)
 - In dev, `window.game` exposes `{ world, player, cam, auto, ride, jobs, phone, economy, weather, traffic, quality, dayNight, crowd }` for console debugging.
