@@ -9,6 +9,11 @@ const FAST_FORWARD_HOURS_PER_SEC = 1;
 export const TIME_SCALE = 20;
 /** Half-size of the shadow camera box around the player, metres. Small = sharp + cheap. */
 const SHADOW_RANGE = 25;
+/** Ultra (4096 map): a box this wide keeps about the same texel size, so buildings across the
+ *  street and down the block cast shadows too, not only those beside the player. */
+const ULTRA_SHADOW_RANGE = 60;
+/** PCF filter radius on ultra: softer shadow edges, like a real sun's penumbra. */
+const ULTRA_SHADOW_RADIUS = 2;
 const LIGHT_DISTANCE = 60;
 
 const RAIN_FOG = new THREE.Color(0x9aa3ab);
@@ -55,6 +60,8 @@ export class DayNight {
   private readonly rainFog = new THREE.Color(); // scratch, every frame
   /** For the reflection baker (skyDome.EnvBaker). */
   readonly skyState: SkyState = { day: 1, dusk: 0, cloud: 0, rain: 0, sunDir: new THREE.Vector3(0, 1, 0) };
+  /** Half-size of the shadow box (m): SHADOW_RANGE, or ULTRA_SHADOW_RANGE with the 4096 map. */
+  private shadowRange = SHADOW_RANGE;
   private readonly fog = new THREE.Fog(0xffffff, 50, 170);
   private readonly sunDir = new THREE.Vector3();
   private readonly stars: THREE.Points;
@@ -102,8 +109,8 @@ export class DayNight {
     scene.add(this.stars);
 
     const cam = this.sun.shadow.camera;
-    cam.left = cam.bottom = -SHADOW_RANGE;
-    cam.right = cam.top = SHADOW_RANGE;
+    cam.left = cam.bottom = -this.shadowRange;
+    cam.right = cam.top = this.shadowRange;
     cam.near = 1;
     cam.far = LIGHT_DISTANCE * 2;
     this.sun.shadow.bias = -0.0005;
@@ -143,7 +150,7 @@ export class DayNight {
     if (this.lightX.crossVectors(UP, dir).lengthSq() > 1e-4) {
       this.lightX.normalize();
       this.lightY.crossVectors(dir, this.lightX);
-      const texel = (2 * SHADOW_RANGE) / this.sun.shadow.mapSize.x;
+      const texel = (2 * this.shadowRange) / this.sun.shadow.mapSize.x;
       const fx = focus.dot(this.lightX);
       const fy = focus.dot(this.lightY);
       this.snapPos.addScaledVector(this.lightX, Math.round(fx / texel) * texel - fx).addScaledVector(this.lightY, Math.round(fy / texel) * texel - fy);
@@ -194,6 +201,15 @@ export class DayNight {
 
   setShadowMapSize(size: number) {
     this.sun.castShadow = size > 0;
+    const range = size >= 4096 ? ULTRA_SHADOW_RANGE : SHADOW_RANGE;
+    if (range !== this.shadowRange) {
+      this.shadowRange = range;
+      const cam = this.sun.shadow.camera;
+      cam.left = cam.bottom = -range;
+      cam.right = cam.top = range;
+      cam.updateProjectionMatrix();
+    }
+    this.sun.shadow.radius = size >= 4096 ? ULTRA_SHADOW_RADIUS : 1;
     if (size > 0 && this.sun.shadow.mapSize.x !== size) {
       this.sun.shadow.mapSize.set(size, size);
       this.sun.shadow.map?.dispose();
